@@ -426,7 +426,7 @@ body.sb-collapsed .sb-toggle{left:28px}
       </div>
     </div>
     <!-- 그리드 뷰 -->
-    <div id="gridWrap" class="hidden" style="display:none;flex-direction:column;gap:10px">
+    <div id="gridWrap" style="display:none;flex-direction:column;gap:10px">
       <!-- 수업 흐름 구역 -->
       <div id="flowArea" style="border:1px solid var(--border);border-radius:var(--rl);padding:10px;background:var(--bg2)">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
@@ -601,10 +601,23 @@ body.sb-collapsed .sb-toggle{left:28px}
 <div id="p-mastered" class="hidden fade-in">
   <div class="topbar">
     <div class="topbar-title">🏆 완수 과제</div>
+    <div style="display:flex;gap:6px">
+      <button onclick="toggleMasteredSection()" id="masteredToggleBtn" class="btn btn-ghost btn-sm">🏆 완수 ▼</button>
+      <button onclick="toggleArchivedSection()" id="archivedToggleBtn" class="btn btn-ghost btn-sm">📦 아카이브 ▼</button>
+    </div>
   </div>
   <div class="content">
-    <div id="masteredList"></div>
-    <div style="margin-top:16px">
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
+      <span style="font-size:12px;color:var(--text2)">보기:</span>
+      <select id="masterGroupBy" onchange="renderMasteredPage()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:4px 8px;font-size:11px;font-family:var(--font);outline:none">
+        <option value="lto">LTO별 묶기</option>
+        <option value="sto">STO 개별 보기</option>
+      </select>
+    </div>
+    <div id="masteredWrap">
+      <div id="masteredList"></div>
+    </div>
+    <div id="archivedWrap" style="margin-top:16px">
       <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:8px;border-top:1px solid var(--border);padding-top:12px">
         📦 아카이브된 프로그램 <span id="archiveCount"></span>
       </div>
@@ -2261,6 +2274,24 @@ function markMastered(code) {
   showToast('🏆 ' + toMaster.length + '개 STO 완수 저장됨', 'ok');
 }
 
+
+function toggleMasteredSection() {
+  const wrap = document.getElementById('masteredWrap');
+  const btn = document.getElementById('masteredToggleBtn');
+  if (!wrap) return;
+  const hidden = wrap.style.display === 'none';
+  wrap.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '🏆 완수 과제 ▼' : '🏆 완수 과제 ▶';
+}
+
+function toggleArchivedSection() {
+  const wrap = document.getElementById('archivedWrap');
+  const btn = document.getElementById('archivedToggleBtn');
+  if (!wrap) return;
+  const hidden = wrap.style.display === 'none';
+  wrap.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '📦 아카이브 ▼' : '📦 아카이브 ▶';
+}
 
 function renderMasteredPage() {
   if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
