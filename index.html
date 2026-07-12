@@ -69,13 +69,20 @@ body.sb-collapsed .sb-toggle{left:28px}
 .grid-trial-dot{width:14px;height:14px;border-radius:3px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono)}
 
 /* ── 수업 흐름 ── */
-.flow-group{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px;min-width:120px;max-width:200px}
-.flow-group-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:4px}
-.flow-group-title input{background:none;border:none;outline:none;color:var(--text);font-size:11px;font-weight:600;font-family:var(--font);width:100%}
-.flow-drop{min-height:40px;border:1px dashed var(--border);border-radius:var(--r);padding:4px;display:flex;flex-direction:column;gap:3px}
-.flow-drop.drag-over{border-color:var(--accent);background:rgba(79,142,247,.08)}
-.flow-chip{font-size:10px;background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);border-radius:4px;padding:3px 6px;color:var(--accent);display:flex;align-items:center;justify-content:space-between;cursor:grab;user-select:none}
-.flow-chip button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0 2px;line-height:1}
+.flow-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:10px;min-width:240px;max-width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.flow-col-header{display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.flow-col-header input{background:none;border:none;outline:none;color:var(--text);font-size:12px;font-weight:600;font-family:var(--font);flex:1}
+.flow-col-cards{display:flex;flex-direction:column;gap:8px;min-height:80px;border-radius:var(--r);padding:4px;transition:background .15s}
+.flow-col-cards.drag-over{background:rgba(79,142,247,.08);border:1px dashed var(--accent)}
+.flow-ungrouped{background:var(--bg3);border:1px dashed var(--border);border-radius:var(--rl);padding:10px;min-width:240px;flex-shrink:0}
+
+/* ── 어머님 모드 카드 ── */
+.parent-prog-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px}
+.parent-prog-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.parent-prog-pct{font-size:28px;font-weight:700;font-family:var(--mono);margin-bottom:8px}
+.parent-mini-chart{height:80px;margin-bottom:8px}
+.parent-sto-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.parent-sto-chip{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:500}
 
 /* ── 어머님 모드 ── */
 .sto-ref-panel{background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.2);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
@@ -426,17 +433,17 @@ body.sb-collapsed .sb-toggle{left:28px}
       </div>
     </div>
     <!-- 그리드 뷰 -->
-    <div id="gridWrap" style="display:none;flex-direction:column;gap:10px">
-      <!-- 수업 흐름 구역 -->
-      <div id="flowArea" style="border:1px solid var(--border);border-radius:var(--rl);padding:10px;background:var(--bg2)">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <span style="font-size:12px;font-weight:600;color:var(--text2)">📍 수업 흐름</span>
-          <button onclick="addFlowGroup()" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px">+ 그룹 추가</button>
-        </div>
-        <div id="flowGroups" style="display:flex;gap:8px;flex-wrap:wrap;min-height:60px"></div>
+    <div id="gridWrap" style="display:none;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="addFlowGroup()" class="btn btn-ghost btn-sm">+ 그룹 추가</button>
+        <span style="font-size:10px;color:var(--text3)">그룹 추가 후 카드를 드래그해서 배치하세요</span>
       </div>
-      <!-- 과제 카드 그리드 -->
-      <div id="cardGrid" class="grid-view"></div>
+      <!-- 그룹 컬럼 레이아웃 -->
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:10px;color:var(--text3)">
+        <span>← 가로 스크롤로 그룹 이동</span>
+        <button onclick="toggleFlowWrap()" id="flowWrapBtn" class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:10px">줄바꿈</button>
+      </div>
+      <div id="flowColumns" style="display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:8px"></div>
     </div>
   </div>
 </div>
@@ -476,6 +483,7 @@ body.sb-collapsed .sb-toggle{left:28px}
     </div>
   </div>
   <div class="content">
+    <div id="parentView" class="hidden"></div>
     <div id="parentSummary" class="hidden"></div>
     <div class="sg" id="gStats"></div>
     <div class="g2">
@@ -1574,21 +1582,159 @@ function toggleParentMode() {
   isParentMode = !isParentMode;
   const btn = document.getElementById('parentModeBtn');
   const per = document.getElementById('gPer');
+  const parentView = document.getElementById('parentView');
+  const normalView = document.querySelector('#p-graph .g2');
+  const gStats = document.getElementById('gStats');
 
   if (isParentMode) {
-    // 오늘로 자동 전환
     per.value = '0';
     btn.textContent = '📊 전문가 모드';
     btn.style.background = 'rgba(79,142,247,.15)';
     btn.style.color = 'var(--accent)';
-    document.getElementById('p-graph').classList.add('parent-mode');
+    // 기존 그래프 숨기고 어머님 뷰 표시
+    if (normalView) normalView.style.display = 'none';
+    if (gStats) gStats.style.display = 'none';
+    parentView.classList.remove('hidden');
+    renderParentView();
   } else {
     btn.textContent = '👨‍👩‍👧 어머님 모드';
     btn.style.background = '';
     btn.style.color = '';
-    document.getElementById('p-graph').classList.remove('parent-mode');
+    if (normalView) normalView.style.display = '';
+    if (gStats) gStats.style.display = '';
+    parentView.classList.add('hidden');
+    document.getElementById('parentSummary').classList.add('hidden');
+    renderG();
   }
-  renderG();
+}
+
+// ════ 어머님 모드 뷰 ════
+function renderParentView() {
+  if (!S.child) return;
+  const wrap = document.getElementById('parentView');
+  if (!wrap) return;
+
+  const todayStr = new Date().toISOString().split('T')[0];
+  const allSess = [...Object.values(DB.sessionArchive).flat(), ...DB.sessions]
+    .filter(function(s){ return s.childId===S.child.id; })
+    .sort(function(a,b){ return b.date.localeCompare(a.date); });
+
+  // 오늘 세션
+  const todaySess = allSess.filter(function(s){ return s.date===todayStr; });
+  if (!todaySess.length) {
+    wrap.innerHTML = '<div style="color:var(--text3);padding:20px;text-align:center">오늘 세션 기록이 없습니다</div>';
+    return;
+  }
+
+  // 오늘 진행한 과제 목록
+  const todayProgs = [];
+  const seen = new Set();
+  todaySess.forEach(function(s) {
+    (s.programs||[]).forEach(function(p) {
+      if (!seen.has(p.code)) {
+        seen.add(p.code);
+        todayProgs.push({code:p.code, name:p.name});
+      }
+    });
+  });
+
+  // 각 과제별 최근 5회기 데이터
+  wrap.innerHTML = '<div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px">📅 '+todayStr+' 수업 결과</div>';
+
+  const cards = todayProgs.map(function(prog, pi) {
+    // 오늘 정반응률
+    const todayTrials = todaySess.flatMap(function(s){
+      return (s.programs||[]).filter(function(p){return p.code===prog.code;})
+        .flatMap(function(p){return (p.stos||[]).flatMap(function(sto){return [...(sto.trials||[]),...(sto.blocks||[]).flat()];});});
+    }).filter(Boolean);
+    const todayPct = todayTrials.length ? Math.round(todayTrials.filter(function(t){return t==='+';}).length/todayTrials.length*100) : null;
+    const pctColor = todayPct===null?'var(--text3)':todayPct>=80?'var(--green)':todayPct>=50?'var(--accent)':'var(--red)';
+    const pctIcon = todayPct===null?'':todayPct>=80?'🌟':todayPct>=50?'📈':'🔄';
+
+    // 최근 5회기 데이터
+    const recentData = [];
+    allSess.forEach(function(s) {
+      if (recentData.length >= 5) return;
+      const prog2 = (s.programs||[]).find(function(p){return p.code===prog.code;});
+      if (!prog2) return;
+      const t = (prog2.stos||[]).flatMap(function(sto){return [...(sto.trials||[]),...(sto.blocks||[]).flat()];}).filter(Boolean);
+      if (t.length) {
+        recentData.unshift({date:s.date, pct:Math.round(t.filter(function(x){return x==='+';}).length/t.length*100)});
+      }
+    });
+
+    // STO별 오늘 성적
+    const stoResults = [];
+    todaySess.forEach(function(s){
+      (s.programs||[]).filter(function(p){return p.code===prog.code;}).forEach(function(p){
+        (p.stos||[]).forEach(function(sto){
+          const t=[...(sto.trials||[]),...(sto.blocks||[]).flat()].filter(Boolean);
+          if(!t.length) return;
+          const pct2=Math.round(t.filter(function(x){return x==='+';}).length/t.length*100);
+          stoResults.push({name:sto.name, pct:pct2, cnt:t.length});
+        });
+      });
+    });
+
+    return '<div class="parent-prog-card" id="pcard-'+pi+'">'
+      +'<div style="display:flex;align-items:flex-start;justify-content:space-between">'
+      +'<div class="parent-prog-title">'+pctIcon+' '+prog.name+'</div>'
+      +(todayPct!==null?'<div class="parent-prog-pct" style="color:'+pctColor+'">'+todayPct+'%</div>':'')
+      +'</div>'
+      // 미니 차트 캔버스
+      +(recentData.length>1?'<div class="parent-mini-chart"><canvas id="pchart-'+pi+'" height="80"></canvas></div>':'')
+      // STO 목록
+      +(stoResults.length?'<div class="parent-sto-list">'
+        +stoResults.map(function(s){
+          const bg=s.pct>=80?'rgba(52,212,138,.2)':s.pct>=50?'rgba(79,142,247,.15)':'rgba(240,86,86,.15)';
+          const cl=s.pct>=80?'var(--green)':s.pct>=50?'var(--accent)':'var(--red)';
+          return '<span class="parent-sto-chip" style="background:'+bg+';color:'+cl+'">'+s.name+' '+s.pct+'%</span>';
+        }).join('')
+        +'</div>':'')
+      +'</div>';
+  }).join('');
+
+  wrap.innerHTML += cards;
+
+  // 미니 차트 렌더
+  todayProgs.forEach(function(prog, pi) {
+    const canvas = document.getElementById('pchart-'+pi);
+    if (!canvas) return;
+    const allSess2 = [...Object.values(DB.sessionArchive).flat(), ...DB.sessions]
+      .filter(function(s){ return s.childId===S.child.id; })
+      .sort(function(a,b){ return b.date.localeCompare(a.date); });
+    const recentData2 = [];
+    allSess2.forEach(function(s){
+      if (recentData2.length>=5) return;
+      const p2=(s.programs||[]).find(function(p){return p.code===prog.code;});
+      if(!p2) return;
+      const t=(p2.stos||[]).flatMap(function(sto){return [...(sto.trials||[]),...(sto.blocks||[]).flat()];}).filter(Boolean);
+      if(t.length) recentData2.unshift({date:s.date.slice(5), pct:Math.round(t.filter(function(x){return x==='+';}).length/t.length*100)});
+    });
+    if (recentData2.length < 2) return;
+    if (window.parentCharts && window.parentCharts[pi]) window.parentCharts[pi].destroy();
+    if (!window.parentCharts) window.parentCharts = {};
+    window.parentCharts[pi] = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: recentData2.map(function(d){return d.date;}),
+        datasets: [{
+          data: recentData2.map(function(d){return d.pct;}),
+          borderColor: 'var(--accent)',
+          backgroundColor: 'rgba(79,142,247,.1)',
+          borderWidth: 2, pointRadius: 4, fill: true, tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: 'var(--text3)', font:{size:10} }, grid: { display: false } },
+          y: { min:0, max:100, ticks: { color:'var(--text3)', callback:function(v){return v+'%';}, font:{size:10} }, grid: { color:'rgba(255,255,255,.05)' } }
+        }
+      }
+    });
+  });
 }
 
 async function init() {
@@ -2800,7 +2946,7 @@ function buildStoRefPanel(ltoCode, stoIdx) {
   return '<div class="sto-ref-panel">'
     + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
     + '<span style="font-size:11px;font-weight:600;color:var(--accent)">📋 치료사 참고</span>'
-    + '<button class="sto-ref-edit" data-lto="'+ltoCode+'" data-si="'+stoIdx+'" onclick="openStoNoteEdit(this.dataset.lto,Number(this.dataset.si))">✏ 수정</button>'
+    + '<button class="sto-ref-edit" data-lto="'+ltoCode+'" data-si="'+stoIdx+'" id="sto-edit-btn-'+ltoCode+'-'+stoIdx+'">✏ 수정</button>'
     + '</div>'
     + (note.sd ? '<div class="sto-ref-row"><span class="sto-ref-label">📌 SD</span><span class="sto-ref-val">'+note.sd+'</span></div>' : '')
     + (note.reinforce ? '<div class="sto-ref-row"><span class="sto-ref-label">🎁 강화제</span><span class="sto-ref-val">'+note.reinforce+'</span></div>' : '')
@@ -2829,6 +2975,17 @@ function openStoNoteEdit(ltoCode, stoIdx) {
   saveAppDataToCloud();
   renderRecPanel();
   showToast('참고 내용 저장됨 ✅','ok');
+}
+
+// 참고패널 수정 버튼 이벤트 등록
+function bindStoEditBtns() {
+  document.querySelectorAll('[id^="sto-edit-btn-"]').forEach(function(btn) {
+    btn.onclick = function() {
+      const lto = this.dataset.lto;
+      const si = Number(this.dataset.si);
+      openStoNoteEdit(lto, si);
+    };
+  });
 }
 
 // ════ STO 선택 ════
@@ -4233,42 +4390,11 @@ function toggleGridView() {
 }
 
 function renderGridView() {
-  const wrap = document.getElementById('cardGrid');
-  if (!wrap) return;
-
-  const entries = Object.values(S.board);
-  if (!entries.length) {
-    wrap.innerHTML = '<div class="empty-board"><div class="ei">🎯</div><p>프로그램을 추가해주세요</p></div>';
-    return;
-  }
-
-  // tabOrder 정렬
-  if (S.tabOrder.length) {
-    entries.sort(function(a,b){
-      const ia=S.tabOrder.indexOf(a.code), ib=S.tabOrder.indexOf(b.code);
-      if(ia===-1&&ib===-1) return 0; if(ia===-1) return 1; if(ib===-1) return -1;
-      return ia-ib;
-    });
-  }
-
-  wrap.innerHTML = entries.map(function(p){ return buildGridCard(p); }).join('');
-
-  // 이벤트 위임
-  if (!wrap._evtBound) {
-    wrap._evtBound = true;
-    wrap.addEventListener('click', function(e) {
-      const stoBtn = e.target.closest('[data-sto-btn]');
-      if (stoBtn) { gridSelectSTO(stoBtn.dataset.code, Number(stoBtn.dataset.idx)); return; }
-      const hdr = e.target.closest('[data-select-prog]');
-      if (hdr) { gridSelectProg(hdr.dataset.selectProg); return; }
-      const sc = e.target.closest('[data-score-code]');
-      if (sc) { gridInputScore(sc.dataset.scoreCode, sc.dataset.score); return; }
-    });
-  }
+  renderFlowColumns();
 }
 
 
-function buildGridCard(p) {
+function buildGridCard(p, gi) {
   const curStoIdx = p.currentSto||0;
   const allT = p.stos.flatMap(function(s){return [...s.trials,...(s.blocks||[]).flat()];}).filter(function(t){return t;});
   const pct = allT.length ? Math.round(allT.filter(function(t){return t==='+';}).length/allT.length*100) : null;
@@ -4283,7 +4409,7 @@ function buildGridCard(p) {
     return '<button class="grid-sto-tab'+(i===curStoIdx?' active':'')+(isMastered?' mastered':'')+'"'
       +' data-code="'+p.code+'" data-idx="'+i+'" data-sto-btn="1"'
       +' title="'+sto.name+(sp!==null?' ('+sp+'%)':'')+'">'
-      +(isMastered?'🏆':isPaused?'⏸':'')+(i+1)
+      +(isMastered?'🏆':isPaused?'⏸':'')+sto.name.slice(0,4).trim()
       +(sp!==null?'<span style="font-size:9px;margin-left:2px;pointer-events:none">'+sp+'%</span>':'')
       +'</button>';
   }).join('');
@@ -4292,7 +4418,10 @@ function buildGridCard(p) {
   const curT = [...(curSto?.trials||[]),...(curSto?.blocks||[]).flat()].filter(function(t){return t;});
   const curPct = curT.length?Math.round(curT.filter(function(t){return t==='+';}).length/curT.length*100):null;
 
-  const dots = (curSto?.trials||[]).map(function(t){
+  const curBlocks = curSto?.blocks||[];
+  const activeDots = curBlocks.length > 0 ? curBlocks[curBlocks.length-1] : (curSto?.trials||[]);
+  const blockInfo = curBlocks.length > 0 ? '<span style="font-size:9px;color:var(--accent);margin-left:4px">블록'+curBlocks.length+'</span>' : '';
+  const dots = activeDots.map(function(t){
     const bg = t==='+'?'var(--green)':t==='-'?'var(--red)':t==='P'?'var(--accent)':'var(--bg3)';
     return '<div class="grid-trial-dot" style="background:'+bg+';color:'+(t?'#fff':'var(--border)')+'">'+( t||'')+'</div>';
   }).join('');
@@ -4300,9 +4429,15 @@ function buildGridCard(p) {
   // 참고 노트 미리보기
   const noteKey = p.code+'_'+curStoIdx;
   const note = (DB.customStoNotes||{})[noteKey]||{};
-  const notePreview = note.sd ? '<div style="font-size:10px;color:var(--accent);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📌 '+note.sd+'</div>' : '';
+  const noteParts = [];
+  if (note.sd) noteParts.push('<div style="display:flex;gap:4px;margin-top:3px"><span style="font-size:9px;font-weight:700;color:var(--accent);min-width:28px;flex-shrink:0">📌SD</span><span style="font-size:10px;color:var(--text2);line-height:1.4">'+note.sd+'</span></div>');
+  if (note.reinforce) noteParts.push('<div style="display:flex;gap:4px;margin-top:2px"><span style="font-size:9px;font-weight:700;color:var(--green);min-width:28px;flex-shrink:0">🎁강화</span><span style="font-size:10px;color:var(--text2);line-height:1.4">'+note.reinforce+'</span></div>');
+  if (note.errorCorrection) noteParts.push('<div style="display:flex;gap:4px;margin-top:2px"><span style="font-size:9px;font-weight:700;color:var(--amber);min-width:28px;flex-shrink:0">🔄오류</span><span style="font-size:10px;color:var(--text2);line-height:1.4">'+note.errorCorrection+'</span></div>');
+  const notePreview = noteParts.length
+    ? '<div style="background:rgba(79,142,247,.06);border-left:2px solid var(--accent);padding:5px 7px;border-radius:0 4px 4px 0;margin-top:5px">'+noteParts.join('')+'</div>'
+    : '';
 
-  return '<div class="grid-card'+(isActive?' active':'')+(isMastery?' mastery':'')+'" id="gc-'+p.code+'" data-prog-code="'+p.code+'">'
+  return '<div class="grid-card'+(isActive?' active':'')+(isMastery?' mastery':'')+'" id="gc-'+p.code+'" data-prog-code="'+p.code+'" draggable="true" data-drag-code="'+p.code+'">'
     +'<div class="grid-card-header" data-select-prog="'+p.code+'">'
     +'<span class="grid-card-code">'+p.code+'</span>'
     +'<span class="grid-card-name">'+p.name+'</span>'
@@ -4311,25 +4446,224 @@ function buildGridCard(p) {
     +'<div class="grid-sto-tabs">'+stoTabs+'</div>'
     +'<div class="grid-sto-name">'+(curSto?.name||'STO 없음')+'</div>'
     +notePreview
-    +'<div class="grid-trial-bar">'+dots+'</div>'
+    +'<div class="grid-trial-bar">'+dots+blockInfo+'</div>'
     +'<div class="grid-score-btns">'
     +'<button class="grid-sc plus" data-score-code="'+p.code+'" data-score="+">+</button>'
     +'<button class="grid-sc minus" data-score-code="'+p.code+'" data-score="-">−</button>'
     +'<button class="grid-sc prompt" data-score-code="'+p.code+'" data-score="P">P</button>'
     +'</div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">'
+    +'<span style="font-size:9px;color:var(--text3);font-family:var(--mono)">'+( (curSto?.trials||[]).filter(function(t){return t;}).length)+'/10'
+    +((curSto?.blocks||[]).length?' +블록'+(curSto.blocks.length)+'개':'')
+    +'</span>'
+    +'<button class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:9px" data-addblock-code="'+p.code+'">+10회</button>'
+    +'</div>'
     +'</div>';
 }
 
+function renderFlowColumns() {
+  const wrap = document.getElementById('flowColumns');
+  if (!wrap) return;
+  const childId = S.child?.id;
+  if (!childId) { wrap.innerHTML='<div style="color:var(--text3);padding:20px">아동을 선택해주세요</div>'; return; }
+
+  if (!DB.sessionGroups[childId]) DB.sessionGroups[childId] = [];
+  const groups = DB.sessionGroups[childId];
+  const entries = Object.values(S.board);
+
+  if (!entries.length) {
+    wrap.innerHTML = '<div style="color:var(--text3);padding:20px;font-size:12px">프로그램을 추가해주세요 (+ 프로그램 추가 버튼)</div>';
+    return;
+  }
+
+  // 그룹에 배치된 코드 목록
+  const groupedCodes = new Set(groups.flatMap(function(g){return g.codes||[];}));
+  // 미배치 과제
+  const ungrouped = entries.filter(function(p){return !groupedCodes.has(p.code);});
+
+  let html = '';
+
+  // 각 그룹 컬럼
+  groups.forEach(function(g, gi) {
+    const gEntries = (g.codes||[]).map(function(code){return S.board[code];}).filter(Boolean);
+    html += '<div class="flow-col" data-gi="'+gi+'">'
+      + '<div class="flow-col-header">'
+      + '<input value="'+g.name+'" data-gi="'+gi+'" class="flow-name-input" placeholder="그룹 이름">'
+      + '<button data-gi="'+gi+'" class="flow-del-btn" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px">×</button>'
+      + '</div>'
+      + '<div class="flow-col-cards" data-gi="'+gi+'" id="flow-cards-'+gi+'">'
+      + gEntries.map(function(p){return buildGridCard(p, gi);}).join('')
+      + '</div>'
+      + '</div>';
+  });
+
+  // 미배치 컬럼
+  if (ungrouped.length || !groups.length) {
+    html += '<div class="flow-ungrouped">'
+      + '<div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:8px">📋 미배치 과제</div>'
+      + '<div class="flow-col-cards" data-gi="-1" id="flow-cards-ungrouped">'
+      + ungrouped.map(function(p){return buildGridCard(p, -1);}).join('')
+      + '</div>'
+      + '</div>';
+  }
+
+  wrap.innerHTML = html;
+
+  // 이벤트 등록
+  _bindFlowEvents(wrap, childId, groups);
+}
+
+function _bindFlowEvents(wrap, childId, groups) {
+  // 이벤트 누적 방지 - 한 번만 등록
+  if (wrap._flowBound) {
+    // 이름 변경/삭제 버튼만 재등록 (DOM 재생성으로 리스너 사라짐)
+    wrap.querySelectorAll('.flow-name-input').forEach(function(el) {
+      el.addEventListener('change', function() {
+        DB.sessionGroups[childId][Number(this.dataset.gi)].name = this.value;
+        save(); saveAppDataToCloud();
+      });
+    });
+    wrap.querySelectorAll('.flow-del-btn').forEach(function(el) {
+      el.addEventListener('click', function() {
+        DB.sessionGroups[childId].splice(Number(this.dataset.gi),1);
+        save(); saveAppDataToCloud(); renderFlowColumns();
+      });
+    });
+    // 드롭 영역만 재등록
+    wrap.querySelectorAll('.flow-col-cards').forEach(function(el) {
+      el.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('drag-over'); });
+      el.addEventListener('dragleave', function(e) { if (!this.contains(e.relatedTarget)) this.classList.remove('drag-over'); });
+      el.addEventListener('drop', function(e) {
+        e.preventDefault(); this.classList.remove('drag-over');
+        const code = e.dataTransfer.getData('text/plain') || _dragCode;
+        if (!code) return;
+        const toGi = Number(this.dataset.gi);
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        const targetCard = target?.closest('[data-drag-code]');
+        const beforeCode = (targetCard && targetCard.dataset.dragCode !== code) ? targetCard.dataset.dragCode : null;
+        _moveCardToGroup(childId, groups, code, toGi, beforeCode);
+      });
+      el.addEventListener('touchend', function(e) {
+        const t = e.changedTouches[0];
+        const target = document.elementFromPoint(t.clientX, t.clientY);
+        const dropEl = target?.closest('.flow-col-cards');
+        if (!dropEl || !_touchDragCode) return;
+        const toGi = Number(dropEl.dataset.gi);
+        _moveCardToGroup(childId, groups, _touchDragCode, toGi);
+      }, {passive:false});
+    });
+    return;
+  }
+  wrap._flowBound = true;
+  // 카드 드래그 시작 (위임)
+  wrap.addEventListener('dragstart', function(e) {
+    const card = e.target.closest('[data-drag-code]');
+    if (!card) return;
+    _dragCode = card.dataset.dragCode;
+    e.dataTransfer.setData('text/plain', _dragCode);
+    e.dataTransfer.effectAllowed = 'move';
+    card.style.opacity = '0.5';
+  });
+  wrap.addEventListener('dragend', function(e) {
+    const card = e.target.closest('[data-drag-code]');
+    if (card) card.style.opacity = '1';
+    _dragCode = null;
+  });
+  // 카드 클릭 - stopPropagation으로 중복 방지
+  wrap.addEventListener('click', function(e) {
+    const stoBtn = e.target.closest('[data-sto-btn]');
+    if (stoBtn) { e.stopPropagation(); gridSelectSTO(stoBtn.dataset.code, Number(stoBtn.dataset.idx)); return; }
+    const hdr = e.target.closest('[data-select-prog]');
+    if (hdr) { e.stopPropagation(); gridSelectProg(hdr.dataset.selectProg); return; }
+    const sc = e.target.closest('[data-score-code]');
+    if (sc) { e.stopPropagation(); gridInputScore(sc.dataset.scoreCode, sc.dataset.score); return; }
+    const ab = e.target.closest('[data-addblock-code]');
+    if (ab) {
+      e.stopPropagation();
+      const code = ab.getAttribute('data-addblock-code');
+      const prog = S.board[code]; if (!prog) return;
+      const sto = prog.stos[prog.currentSto||0]; if (!sto) return;
+      if (!sto.blocks) sto.blocks = [];
+      sto.blocks.push(Array(10).fill(null));
+      autoSave(); renderFlowColumns(); return;
+    }
+  });
+
+  // 드롭 영역 이벤트
+  wrap.querySelectorAll('.flow-col-cards').forEach(function(el) {
+    el.addEventListener('dragover', function(e) {
+      e.preventDefault(); this.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', function(e) {
+      if (!this.contains(e.relatedTarget)) this.classList.remove('drag-over');
+    });
+    el.addEventListener('drop', function(e) {
+      e.preventDefault(); this.classList.remove('drag-over');
+      const code = e.dataTransfer.getData('text/plain') || _dragCode;
+      if (!code) return;
+      const toGi = Number(this.dataset.gi);
+      // 카드 위에 드롭하면 그 앞에 삽입
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const targetCard = target?.closest('[data-drag-code]');
+      const beforeCode = (targetCard && targetCard.dataset.dragCode !== code) ? targetCard.dataset.dragCode : null;
+      _moveCardToGroup(childId, groups, code, toGi, beforeCode);
+    });
+    // 터치 드롭
+    el.addEventListener('touchend', function(e) {
+      const t = e.changedTouches[0];
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      const dropEl = target?.closest('.flow-col-cards');
+      if (!dropEl || !_touchDragCode) return;
+      const toGi = Number(dropEl.dataset.gi);
+      _moveCardToGroup(childId, groups, _touchDragCode, toGi);
+    }, {passive:false});
+  });
+}
+
+function _moveCardToGroup(childId, groups, code, toGi, beforeCode) {
+  // 원래 그룹 찾기
+  let fromGi = -1;
+  groups.forEach(function(g, i){ if ((g.codes||[]).includes(code)) fromGi = i; });
+
+  // 모든 그룹에서 제거
+  groups.forEach(function(g){ g.codes = (g.codes||[]).filter(function(c){return c!==code;}); });
+
+  if (toGi >= 0 && groups[toGi]) {
+    if (!groups[toGi].codes) groups[toGi].codes = [];
+    if (beforeCode && groups[toGi].codes.includes(beforeCode)) {
+      // 특정 카드 앞에 삽입
+      const idx = groups[toGi].codes.indexOf(beforeCode);
+      groups[toGi].codes.splice(idx, 0, code);
+    } else {
+      groups[toGi].codes.push(code);
+    }
+  }
+  DB.sessionGroups[childId] = groups;
+  save(); saveAppDataToCloud();
+  renderFlowColumns();
+}
+
+function toggleFlowWrap() {
+  const el = document.getElementById('flowColumns');
+  const btn = document.getElementById('flowWrapBtn');
+  if (!el) return;
+  const isWrap = el.style.flexWrap === 'wrap';
+  el.style.flexWrap = isWrap ? '' : 'wrap';
+  el.style.overflowX = isWrap ? 'auto' : 'visible';
+  btn.textContent = isWrap ? '줄바꿈' : '가로스크롤';
+}
+
 function addFlowGroup() {
-  if (!S.child) return;
+  if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
   const childId = S.child.id;
   if (!DB.sessionGroups[childId]) DB.sessionGroups[childId] = [];
   DB.sessionGroups[childId].push({name:'새 그룹', codes:[]});
   save(); saveAppDataToCloud();
-  renderFlowGroups();
+  renderFlowColumns();
 }
 
-function renderFlowGroups() {
+function renderFlowGroups() { renderFlowColumns(); }
+function _renderFlowGroups_unused() {
   if (!S.child) return;
   const childId = S.child.id;
   if (!DB.sessionGroups[childId]) DB.sessionGroups[childId] = [];
