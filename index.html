@@ -42,6 +42,49 @@ body.sb-collapsed .sb-toggle{left:28px}
 .nav-item:hover{background:var(--bg3);color:var(--text)}
 .nav-item.active{background:rgba(79,142,247,.1);color:var(--accent);border-left-color:var(--accent)}
 .sb-foot{padding:8px 14px;border-top:1px solid var(--border);font-size:10px;color:var(--text3)}
+
+/* ── 그리드 뷰 ── */
+.grid-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;padding:4px 0}
+.grid-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.grid-card.active{border-color:var(--accent);background:rgba(79,142,247,.05)}
+.grid-card.mastery{border-color:var(--green)}
+.grid-card-header{display:flex;align-items:center;gap:6px;cursor:pointer}
+.grid-card-code{font-size:11px;font-weight:700;color:var(--accent);font-family:var(--mono)}
+.grid-card-name{font-size:11px;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid-card-pct{font-size:12px;font-weight:700;font-family:var(--mono)}
+.grid-sto-name{font-size:12px;color:var(--text);font-weight:500;padding:4px 0;border-bottom:1px solid var(--border);margin-bottom:4px}
+.grid-sto-tabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.grid-sto-tab{font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .1s}
+.grid-sto-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid-sto-tab.mastered{opacity:0.4}
+.grid-score-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.grid-sc{padding:10px 4px;border-radius:8px;border:2px solid transparent;font-size:18px;font-weight:700;font-family:var(--mono);cursor:pointer;text-align:center;transition:all .1s;user-select:none}
+.grid-sc.plus{background:rgba(52,212,138,.15);color:var(--green)}
+.grid-sc.plus:active{background:var(--green);color:#fff}
+.grid-sc.minus{background:rgba(240,86,86,.15);color:var(--red)}
+.grid-sc.minus:active{background:var(--red);color:#fff}
+.grid-sc.prompt{background:rgba(79,142,247,.15);color:var(--accent)}
+.grid-sc.prompt:active{background:var(--accent);color:#fff}
+.grid-trial-bar{display:flex;gap:2px;flex-wrap:wrap}
+.grid-trial-dot{width:14px;height:14px;border-radius:3px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono)}
+
+/* ── 어머님 모드 ── */
+.sto-ref-panel{background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.2);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
+.sto-ref-row{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
+.sto-ref-label{font-size:10px;font-weight:700;color:var(--accent);min-width:60px;padding-top:1px}
+.sto-ref-val{font-size:12px;color:var(--text);line-height:1.5;flex:1}
+.sto-ref-empty{font-size:11px;color:var(--text3);font-style:italic}
+.sto-ref-edit{background:none;border:none;color:var(--text3);cursor:pointer;font-size:10px;padding:0;margin-left:4px}
+.sto-trend{display:flex;gap:4px;align-items:center;margin-top:4px}
+.sto-trend-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--mono)}
+
+.parent-mode .lv-lbl,.parent-mode .rec-code,.parent-mode .pt-code,
+.parent-mode .cc-t .dot+span{display:none}
+.parent-mode .cc-t{font-size:14px;font-weight:600}
+.parent-mode .rec-pct{font-size:28px!important}
+.parent-mode canvas{filter:contrast(1.1)}
+#p-graph.parent-mode .gStats .stat-val{font-size:28px}
+#p-graph.parent-mode{background:var(--bg)}
 .goal-task-drop{min-height:36px;background:var(--bg3);border:1px dashed var(--border);border-radius:var(--r);padding:4px;display:flex;flex-wrap:wrap;gap:4px;transition:border-color .15s}
 .goal-task-drop.drag-over{border-color:var(--accent);background:rgba(79,142,247,.08)}
 .goal-task-chip{font-size:10px;background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);border-radius:4px;padding:2px 7px;color:var(--accent);display:flex;align-items:center;gap:3px;cursor:default}
@@ -286,12 +329,13 @@ body.sb-collapsed .sb-toggle{left:28px}
       <span id="autoSaveIndicator" style="font-size:10px;color:var(--text3)"></span>
       <button class="btn btn-ghost btn-sm" onclick="copyToDate()" title="현재 프로그램 구성을 다른 날짜로 복사">📋 날짜 복사</button>
       <button class="btn btn-ghost btn-sm" onclick="resetBoard()">↺ 초기화</button>
+      <button class="btn btn-ghost btn-sm" id="gridViewBtn" onclick="toggleGridView()" title="그리드 뷰로 전환">⊞ 그리드</button>
       <button class="btn btn-primary btn-sm" onclick="saveSess()">💾 저장</button>
     </div>
   </div>
   <div class="content">
     <div class="sess-head">
-      <input type="date" id="sDate" onchange="onDateChange(this.value)">
+      <input type="date" id="sDate" onchange="S.editingSessionId=null;onDateChange(this.value)">
       <input type="text" id="sTherapist" placeholder="치료사" value="LEJ" style="width:90px">
       <select id="sDur">
         <option value="50">50분</option>
@@ -372,6 +416,8 @@ body.sb-collapsed .sb-toggle{left:28px}
         <p>위의 탭을 클릭하면 기록 칸이 나타납니다</p>
       </div>
     </div>
+    <!-- 그리드 뷰 -->
+    <div id="gridWrap" class="hidden grid-view"></div>
   </div>
 </div>
 
@@ -399,13 +445,18 @@ body.sb-collapsed .sb-toggle{left:28px}
 <div id="p-graph" class="hidden fade-in">
   <div class="topbar">
     <div class="topbar-title">진행 그래프</div>
-    <select id="gPer" onchange="renderG()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 8px;font-size:11px;font-family:var(--font);outline:none">
+    <div style="display:flex;gap:6px;align-items:center">
+      <button id="parentModeBtn" onclick="toggleParentMode()" class="btn btn-ghost btn-sm">👨‍👩‍👧 어머님 모드</button>
+      <select id="gPer" onchange="renderG()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 8px;font-size:11px;font-family:var(--font);outline:none">
+      <option value="0">오늘</option>
       <option value="1">1일</option>
       <option value="7">7일</option><option value="14">2주</option>
       <option value="30" selected>1달</option><option value="90">3달</option>
     </select>
+    </div>
   </div>
   <div class="content">
+    <div id="parentSummary" class="hidden"></div>
     <div class="sg" id="gStats"></div>
     <div class="g2">
       <div class="cc"><div class="cc-t"><span class="dot"></span>독립반응률 추이</div><div class="cw"><canvas id="c1"></canvas></div></div>
@@ -463,11 +514,17 @@ body.sb-collapsed .sb-toggle{left:28px}
       <div id="dailyNoteDate" style="font-size:10px;color:var(--text3);margin-top:4px"></div>
     </div>
     <div id="masteredSection" style="margin-bottom:12px"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <button onclick="toggleHistTable()" id="histTableToggle"
+        style="background:none;border:1px solid var(--border);border-radius:var(--r);color:var(--text2);padding:3px 10px;font-size:11px;cursor:pointer">📋 세션 기록 ▼</button>
+    </div>
+    <div id="histTableWrap">
     <div class="cc">
       <table class="ht">
         <thead><tr><th>날짜</th><th>프로그램</th><th>STO</th><th>시도</th><th>정반응률</th><th>치료사</th></tr></thead>
         <tbody id="histBody"></tbody>
       </table>
+    </div>
     </div>
     <div id="dailyNotesList" style="margin-top:16px"></div>
   </div>
@@ -722,7 +779,9 @@ const DB = {
   dailyNotes: {},    // { childId: [{date, text, createdAt}] }
   calEvents: [],     // [{id, date, title, color}]
   stoStatus: {},     // { childId: { "LTO코드_STOidx": 'active'|'mastered'|'paused' } }
-  archivedProgs: {} // { childId: [{code, name, stos, archivedAt, sessionDate}] }
+  customStoNotes: {}, // { "LTO코드_STOidx": { sd:'', reinforce:'', errorCorrection:'' } }
+  sessionGroups: {},  // { childId: [{name:'인사시간', codes:['MND-1','TCT-2']}] }
+  archivedProgs: {}, // { childId: [{code, name, stos, archivedAt, sessionDate}] }
 };
 // ── 로컬 저장 (항상 실행 — 오프라인 백업) ──
 function save() {
@@ -898,6 +957,8 @@ async function saveAppDataToCloud() {
       masteredProgs: DB.masteredProgs || {},
       dailyNotes: DB.dailyNotes || {},
       stoStatus: DB.stoStatus || {},
+      customStoNotes: DB.customStoNotes || {},
+      sessionGroups: DB.sessionGroups || {},
       archivedProgs: DB.archivedProgs || {},
       goalMatrix: goalMatrixStore || {}
     };
@@ -931,6 +992,12 @@ async function loadAppDataFromCloud() {
     }
     if (appData?.stoStatus) {
       DB.stoStatus = { ...(DB.stoStatus||{}), ...appData.stoStatus };
+    }
+    if (appData?.customStoNotes) {
+      DB.customStoNotes = { ...(DB.customStoNotes||{}), ...appData.customStoNotes };
+    }
+    if (appData?.sessionGroups) {
+      DB.sessionGroups = { ...(DB.sessionGroups||{}), ...appData.sessionGroups };
     }
     if (appData?.archivedProgs) {
       DB.archivedProgs = { ...(DB.archivedProgs||{}), ...appData.archivedProgs };
@@ -1467,6 +1534,30 @@ function toggleSidebar() {
   try { localStorage.setItem('sb_collapsed', collapsed?'1':'0'); } catch(e){}
 }
 
+// ════ 어머님 모드 ════
+let isParentMode = false;
+
+function toggleParentMode() {
+  isParentMode = !isParentMode;
+  const btn = document.getElementById('parentModeBtn');
+  const per = document.getElementById('gPer');
+
+  if (isParentMode) {
+    // 오늘로 자동 전환
+    per.value = '0';
+    btn.textContent = '📊 전문가 모드';
+    btn.style.background = 'rgba(79,142,247,.15)';
+    btn.style.color = 'var(--accent)';
+    document.getElementById('p-graph').classList.add('parent-mode');
+  } else {
+    btn.textContent = '👨‍👩‍👧 어머님 모드';
+    btn.style.background = '';
+    btn.style.color = '';
+    document.getElementById('p-graph').classList.remove('parent-mode');
+  }
+  renderG();
+}
+
 async function init() {
   // 사이드바 상태 복원
   try {
@@ -1857,12 +1948,20 @@ function renderGoalMatrix() {
 function selectProgFromMatrix(code) {
   go('rec');
   if (!S.board[code]) {
-    showToast(code+' 과제가 현재 세션에 없어요','err');
+    // 세션에 없으면 picker에서 해당 코드 강조
+    const chip = document.getElementById('ch-'+code);
+    if (chip) {
+      chip.style.outline = '2px solid var(--accent)';
+      chip.scrollIntoView({block:'nearest', inline:'center'});
+      setTimeout(function(){ chip.style.outline = ''; }, 2000);
+      showToast(code+' 을 먼저 추가해주세요 (깜빡이는 칩 클릭)', 'err');
+    } else {
+      showToast(code+' 과제가 현재 세션에 없어요','err');
+    }
     return;
   }
   S.current = code;
   renderTabs(); renderRecPanel();
-  // 해당 탭으로 스크롤
   const tab = document.querySelector('[data-code="'+code+'"]');
   if (tab) tab.scrollIntoView({block:'nearest',inline:'center'});
 }
@@ -2010,13 +2109,18 @@ function tabTouchEnd(e, code) {
   const targetTab = el?.closest('[data-code]');
   const targetCode = targetTab?.dataset?.code;
   if (targetCode && targetCode !== _touchDragCode) {
+    // tabOrder 초기화 (비어있으면 현재 보드 순서로)
+    if (!S.tabOrder.length) {
+      S.tabOrder = Object.keys(S.board);
+    }
+    // tabOrder에 없으면 추가
+    if (!S.tabOrder.includes(_touchDragCode)) S.tabOrder.push(_touchDragCode);
+    if (!S.tabOrder.includes(targetCode)) S.tabOrder.push(targetCode);
     const fromIdx = S.tabOrder.indexOf(_touchDragCode);
     const toIdx = S.tabOrder.indexOf(targetCode);
-    if (fromIdx!==-1 && toIdx!==-1) {
-      S.tabOrder.splice(fromIdx, 1);
-      S.tabOrder.splice(toIdx, 0, _touchDragCode);
-      renderTabs();
-    }
+    S.tabOrder.splice(fromIdx, 1);
+    S.tabOrder.splice(toIdx, 0, _touchDragCode);
+    renderTabs(); autoSave();
   }
   _touchDragCode = null;
 }
@@ -2591,12 +2695,84 @@ function renderRecPanel() {
       </div>
     </div>
 
+    <!-- ═ 참고 패널 ═ -->
+    ${buildStoRefPanel(p.code, curStoIdx)}
+
     <div style="font-size:10px;color:var(--text3);margin-bottom:3px">💬 강화제 / STO 메모</div>
     <input type="text" id="rec-memo" class="memo-input"
       placeholder="강화제, 반응 특이사항 (이 STO에만 저장됨)..."
       value="${curSto.memo||''}"
       onchange="saveMemoInline('${p.code}',${curStoIdx},this.value)">
   </div>`;
+}
+
+// ════ STO 참고 패널 ════
+function buildStoRefPanel(ltoCode, stoIdx) {
+  const key = ltoCode + '_' + stoIdx;
+  const note = (DB.customStoNotes||{})[key] || {};
+  const NL = String.fromCharCode(10);
+
+  // 최근 3회 수행률 계산
+  const childId = S.child?.id;
+  const recentPcts = [];
+  if (childId) {
+    const allSess = [...Object.values(DB.sessionArchive).flat(), ...DB.sessions]
+      .filter(function(s){ return s.childId===childId; })
+      .sort(function(a,b){ return b.date.localeCompare(a.date); });
+    for (let i=0; i<allSess.length && recentPcts.length<3; i++) {
+      const prog = (allSess[i].programs||[]).find(function(p){ return p.code===ltoCode; });
+      if (!prog) continue;
+      const sto = (prog.stos||[])[stoIdx];
+      if (!sto) continue;
+      const t = [...(sto.trials||[]),...(sto.blocks||[]).flat()].filter(Boolean);
+      if (t.length) recentPcts.unshift(Math.round(t.filter(function(x){return x==='+';}).length/t.length*100));
+    }
+  }
+
+  const trendHtml = recentPcts.length ? '<div class="sto-trend">'
+    + '<span style="font-size:10px;color:var(--text3);margin-right:4px">최근 추이:</span>'
+    + recentPcts.map(function(pct, i) {
+      const bg = pct>=80?'var(--green)':pct>=50?'var(--accent)':'var(--red)';
+      const arrow = i>0 ? (recentPcts[i]>recentPcts[i-1]?'↑':recentPcts[i]<recentPcts[i-1]?'↓':'→') : '';
+      return '<div class="sto-trend-dot" style="background:'+bg+';color:#fff">'+pct+'%</div>'
+        + (arrow?'<span style="font-size:10px;color:var(--text3)">'+arrow+'</span>':'');
+    }).join('')
+    + '</div>' : '';
+
+  const hasNote = note.sd || note.reinforce || note.errorCorrection;
+
+  return '<div class="sto-ref-panel">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+    + '<span style="font-size:11px;font-weight:600;color:var(--accent)">📋 치료사 참고</span>'
+    + '<button class="sto-ref-edit" data-lto="'+ltoCode+'" data-si="'+stoIdx+'" onclick="openStoNoteEdit(this.dataset.lto,Number(this.dataset.si))">✏ 수정</button>'
+    + '</div>'
+    + (note.sd ? '<div class="sto-ref-row"><span class="sto-ref-label">📌 SD</span><span class="sto-ref-val">'+note.sd+'</span></div>' : '')
+    + (note.reinforce ? '<div class="sto-ref-row"><span class="sto-ref-label">🎁 강화제</span><span class="sto-ref-val">'+note.reinforce+'</span></div>' : '')
+    + (note.errorCorrection ? '<div class="sto-ref-row"><span class="sto-ref-label">🔄 오류수정</span><span class="sto-ref-val">'+note.errorCorrection+'</span></div>' : '')
+    + (!hasNote ? '<div class="sto-ref-empty">✏ 수정 버튼으로 SD/강화제/오류수정을 미리 작성해두세요</div>' : '')
+    + trendHtml
+    + '</div>';
+}
+
+function openStoNoteEdit(ltoCode, stoIdx) {
+  const key = ltoCode + '_' + stoIdx;
+  const note = (DB.customStoNotes||{})[key] || {};
+  const sto = S.board[ltoCode]?.stos?.[stoIdx];
+  const stoName = sto?.name || 'STO '+(stoIdx+1);
+
+  const sd = prompt('📌 SD 조건 ('+stoName+'):', note.sd||'');
+  if (sd===null) return;
+  const reinforce = prompt('🎁 강화제:', note.reinforce||'');
+  if (reinforce===null) return;
+  const errorCorrection = prompt('🔄 오류수정 방법:', note.errorCorrection||'');
+  if (errorCorrection===null) return;
+
+  if (!DB.customStoNotes) DB.customStoNotes = {};
+  DB.customStoNotes[key] = { sd:sd.trim(), reinforce:reinforce.trim(), errorCorrection:errorCorrection.trim() };
+  save();
+  saveAppDataToCloud();
+  renderRecPanel();
+  showToast('참고 내용 저장됨 ✅','ok');
 }
 
 // ════ STO 선택 ════
@@ -2647,7 +2823,17 @@ function toggleStoStatus(code, idx) {
 
   const labels = {active:'진행 중', mastered:'완수 🏆', paused:'보류 ⏸'};
   showToast(sto.name+' → '+labels[sto.status]);
-  autoSave();
+  // autoSave도 호출해서 세션 데이터에도 status 반영
+  const dateStr = document.getElementById('sDate')?.value;
+  if (dateStr && S.child && S.editingSessionId) {
+    const arr = DB.sessionArchive[dateStr]||[];
+    const sess = arr.find(s=>s.id===S.editingSessionId);
+    if (sess) {
+      const prog = sess.programs?.find(pr=>pr.code===code);
+      if (prog?.stos?.[idx]) prog.stos[idx].status = sto.status;
+      save();
+    }
+  }
   renderTabs(); renderRecPanel();
 }
 
@@ -2948,6 +3134,13 @@ function deleteSessionRecord(sessId, dateStr) {
 }
 
 function loadSessionFromArchive(sessId, dateStr) {
+  // 8번: 현재 보드에 기록이 있으면 경고
+  const hasCurrent = Object.values(S.board).some(function(p){
+    return (p.stos||[]).some(function(s){
+      return [...(s.trials||[]),...(s.blocks||[]).flat()].some(function(t){return t;});
+    });
+  });
+  if (hasCurrent && !confirm('현재 기록 위에 덮어쓰면 저장되지 않은 내용이 삭제됩니다. 계속할까요?')) return;
   const archive = DB.sessionArchive[dateStr]||[];
   const sess = archive.find(s=>s.id===sessId);
   if (!sess) { showToast('세션을 찾을 수 없습니다','err'); return; }
@@ -3135,6 +3328,12 @@ async function saveSess() {
 
   // sessionArchive 날짜별 저장 (덮어쓰기 지원)
   if (!DB.sessionArchive[dateStr]) DB.sessionArchive[dateStr] = [];
+  // 4번: 같은 날짜 같은 아동 중복 제거 (현재 editingId 제외)
+  if (!S.editingSessionId) {
+    DB.sessionArchive[dateStr] = DB.sessionArchive[dateStr].filter(
+      s => s.childId !== sessionData.childId
+    );
+  }
   if (S.editingSessionId) {
     // 덮어쓰기
     const idx = DB.sessionArchive[dateStr].findIndex(s=>s.id===S.editingSessionId);
@@ -3425,14 +3624,20 @@ function saveLTO() {
 function renderG() {
   if (!S.child) return;
   const days = parseInt(document.getElementById('gPer').value);
-  const cut = new Date(); cut.setDate(cut.getDate()-days);
-  const cutS = cut.toISOString().split('T')[0];
-  // sessionArchive 우선, sessions 배열도 병합 (중복 제거)
+  const todayStr = new Date().toISOString().split('T')[0];
   const allArchive = Object.values(DB.sessionArchive).flat();
   const fromSessions = DB.sessions.filter(s=>!allArchive.find(a=>a.id===s.id));
-  const sess = [...allArchive, ...fromSessions]
-    .filter(s=>s.childId===S.child.id&&s.date>=cutS)
-    .sort((a,b)=>a.date.localeCompare(b.date));
+  const allSess = [...allArchive, ...fromSessions].filter(s=>s.childId===S.child.id);
+
+  let sess;
+  if (days === 0) {
+    // 오늘만
+    sess = allSess.filter(s=>s.date===todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  } else {
+    const cut = new Date(); cut.setDate(cut.getDate()-days);
+    const cutS = cut.toISOString().split('T')[0];
+    sess = allSess.filter(s=>s.date>=cutS).sort((a,b)=>a.date.localeCompare(b.date));
+  }
 
   const allT = sess.flatMap(s=>s.programs.flatMap(p=>
     p.stos.flatMap(st=>[...(st.trials||[]),...(st.blocks||[]).flat()])
@@ -3656,6 +3861,15 @@ function copt(mn,mx,u=''){return{responsive:true,maintainAspectRatio:false,
 function dc(id){if(S.charts[id]){S.charts[id].destroy();delete S.charts[id];}}
 
 // ════ 히스토리 ════
+function toggleHistTable() {
+  const wrap = document.getElementById('histTableWrap');
+  const btn = document.getElementById('histTableToggle');
+  if (!wrap) return;
+  const hidden = wrap.style.display === 'none';
+  wrap.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '📋 세션 기록 ▼' : '📋 세션 기록 ▶ (접힘)';
+}
+
 function renderHist() {
   const b=document.getElementById('histBody');
 
@@ -3725,6 +3939,10 @@ function renderHist() {
 // ════ 오늘 일지 생성 (Claude API) ════
 function generateDailyNote() {
   if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
+  const existingText = document.getElementById('dailyNoteText')?.value?.trim();
+  if (existingText && existingText !== '일지 생성 중...') {
+    if (!confirm('저장되지 않은 일지가 있습니다. 새로 생성하면 삭제됩니다. 계속할까요?')) return;
+  }
   const dateStr = document.getElementById('noteTargetDate')?.value
     || document.getElementById('sDate')?.value
     || new Date().toISOString().split('T')[0];
@@ -3925,6 +4143,245 @@ function editHistLTO(sessId, progIdx) {
   save();
   renderHist();
   showToast('LTO 이름 수정됨', 'ok');
+}
+
+
+// ════ 그리드 뷰 ════
+let isGridView = false;
+
+function toggleGridView() {
+  isGridView = !isGridView;
+  const btn = document.getElementById('gridViewBtn');
+  const tabArea = document.getElementById('tabArea');
+  const recWrap = document.getElementById('recWrap');
+  const gridWrap = document.getElementById('gridWrap');
+
+  if (isGridView) {
+    btn.textContent = '☰ 탭 뷰';
+    btn.style.background = 'rgba(79,142,247,.15)';
+    btn.style.color = 'var(--accent)';
+    tabArea.classList.add('hidden');
+    recWrap.classList.add('hidden');
+    gridWrap.classList.remove('hidden');
+    renderGridView();
+  } else {
+    btn.textContent = '⊞ 그리드';
+    btn.style.background = '';
+    btn.style.color = '';
+    tabArea.classList.remove('hidden');
+    recWrap.classList.remove('hidden');
+    gridWrap.classList.add('hidden');
+    renderTabs(); renderRecPanel();
+  }
+}
+
+function renderGridView() {
+  const wrap = document.getElementById('gridWrap');
+  if (!wrap) return;
+
+  const entries = Object.values(S.board);
+  if (!entries.length) {
+    wrap.innerHTML = '<div class="empty-board"><div class="ei">🎯</div><p>프로그램을 추가해주세요</p></div>';
+    return;
+  }
+
+  // tabOrder 정렬
+  if (S.tabOrder.length) {
+    entries.sort(function(a,b){
+      const ia=S.tabOrder.indexOf(a.code), ib=S.tabOrder.indexOf(b.code);
+      if(ia===-1&&ib===-1) return 0; if(ia===-1) return 1; if(ib===-1) return -1;
+      return ia-ib;
+    });
+  }
+
+  // 이벤트 위임 등록
+  if (!wrap._evtBound) {
+    wrap._evtBound = true;
+    wrap.addEventListener('click', function(e) {
+      // STO 탭
+      const stoBtn = e.target.closest('[data-sto-btn]');
+      if (stoBtn) { gridSelectSTO(stoBtn.dataset.code, Number(stoBtn.dataset.idx)); return; }
+      // 헤더 클릭 (과제 선택)
+      const hdr = e.target.closest('[data-select-prog]');
+      if (hdr) { gridSelectProg(hdr.dataset.selectProg); return; }
+      // 점수 버튼
+      const sc = e.target.closest('[data-score-code]');
+      if (sc) { gridInputScore(sc.dataset.scoreCode, sc.dataset.score); return; }
+    });
+  }
+
+  // 수업 흐름 그룹 적용
+  const childId = S.child?.id;
+  const groups = childId ? (DB.sessionGroups[childId]||[]) : [];
+  const groupedCodes = new Set(groups.flatMap(function(g){return g.codes||[];}));
+
+  // 그룹별로 렌더링
+  let html = '';
+
+  if (groups.length) {
+    // 그룹 있음: 그룹별로 묶어서 표시
+    groups.forEach(function(g) {
+      const gEntries = entries.filter(function(p){return (g.codes||[]).includes(p.code);});
+      if (!gEntries.length) return;
+      html += '<div style="grid-column:1/-1;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0 2px;border-bottom:1px solid var(--border);margin-bottom:2px">📍 '+g.name+'</div>';
+      html += gEntries.map(function(p){return buildGridCard(p);}).join('');
+    });
+    // 그룹 미배치 과제
+    const ungrouped = entries.filter(function(p){return !groupedCodes.has(p.code);});
+    if (ungrouped.length) {
+      html += '<div style="grid-column:1/-1;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0 2px;border-bottom:1px solid var(--border);margin-bottom:2px">📋 기타</div>';
+      html += ungrouped.map(function(p){return buildGridCard(p);}).join('');
+    }
+  } else {
+    html = entries.map(function(p){return buildGridCard(p);}).join('');
+  }
+
+  // 그룹 관리 버튼
+  html += '<div style="grid-column:1/-1;margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="openGroupManager()">⚙ 수업 흐름 그룹 관리</button></div>';
+  wrap.innerHTML = html;
+
+  // 이벤트 위임 등록
+  if (!wrap._evtBound) {
+    const curStoIdx = p.currentSto||0;
+    const allT = p.stos.flatMap(function(s){return [...s.trials,...(s.blocks||[]).flat()];}).filter(function(t){return t;});
+    const pct = allT.length ? Math.round(allT.filter(function(t){return t==='+'}).length/allT.length*100) : null;
+    const pctColor = pct===null?'var(--text3)':pct>=80?'var(--green)':pct>=50?'var(--accent)':'var(--red)';
+    const isActive = p.code===S.current;
+    const isMastery = pct!==null&&pct>=80;
+
+    // STO 탭들
+    const stoTabs = p.stos.map(function(sto,i){
+      const st=[...sto.trials,...(sto.blocks||[]).flat()].filter(function(t){return t;});
+      const sp=st.length?Math.round(st.filter(function(t){return t==='+'}).length/st.length*100):null;
+      const isMastered=sto.status==='mastered', isPaused=sto.status==='paused';
+      return '<button class="grid-sto-tab'+(i===curStoIdx?' active':'')+(isMastered?' mastered':'')+'"'
+        +' data-code="'+p.code+'" data-idx="'+i+'" data-sto-btn="1"'
+        +' title="'+sto.name+(sp!==null?' ('+sp+'%)':'')+(isMastered?' 🏆':isPaused?' ⏸':'')+'">'
+        +(isMastered?'🏆':isPaused?'⏸':'')+(i+1)
+        +(sp!==null?'<span style="font-size:9px;margin-left:2px;pointer-events:none">'+sp+'%</span>':'')
+        +'</button>';
+    }).join('');
+
+    // 현재 STO
+    const curSto = p.stos[curStoIdx];
+    const curT = [...(curSto?.trials||[]),...(curSto?.blocks||[]).flat()].filter(function(t){return t;});
+    const curPct = curT.length?Math.round(curT.filter(function(t){return t==='+'}).length/curT.length*100):null;
+
+    // 시행 도트
+    const dots = (curSto?.trials||[]).map(function(t){
+      const bg = t==='+'?'var(--green)':t==='-'?'var(--red)':t==='P'?'var(--accent)':'var(--bg3)';
+      const txt = t||'';
+      return '<div class="grid-trial-dot" style="background:'+bg+';color:'+(t?'#fff':'var(--border)')+'">'+txt+'</div>';
+    }).join('');
+
+}
+
+}
+
+function buildGridCard(p) {
+  const curStoIdx = p.currentSto||0;
+  const allT = p.stos.flatMap(function(s){return [...s.trials,...(s.blocks||[]).flat()];}).filter(function(t){return t;});
+  const pct = allT.length ? Math.round(allT.filter(function(t){return t==='+';}).length/allT.length*100) : null;
+  const pctColor = pct===null?'var(--text3)':pct>=80?'var(--green)':pct>=50?'var(--accent)':'var(--red)';
+  const isActive = p.code===S.current;
+  const isMastery = pct!==null&&pct>=80;
+
+  const stoTabs = p.stos.map(function(sto,i){
+    const st=[...sto.trials,...(sto.blocks||[]).flat()].filter(function(t){return t;});
+    const sp=st.length?Math.round(st.filter(function(t){return t==='+';}).length/st.length*100):null;
+    const isMastered=sto.status==='mastered', isPaused=sto.status==='paused';
+    return '<button class="grid-sto-tab'+(i===curStoIdx?' active':'')+(isMastered?' mastered':'')+'"'
+      +' data-code="'+p.code+'" data-idx="'+i+'" data-sto-btn="1"'
+      +' title="'+sto.name+(sp!==null?' ('+sp+'%)':'')+'">'
+      +(isMastered?'🏆':isPaused?'⏸':'')+(i+1)
+      +(sp!==null?'<span style="font-size:9px;margin-left:2px;pointer-events:none">'+sp+'%</span>':'')
+      +'</button>';
+  }).join('');
+
+  const curSto = p.stos[curStoIdx];
+  const curT = [...(curSto?.trials||[]),...(curSto?.blocks||[]).flat()].filter(function(t){return t;});
+  const curPct = curT.length?Math.round(curT.filter(function(t){return t==='+';}).length/curT.length*100):null;
+
+  const dots = (curSto?.trials||[]).map(function(t){
+    const bg = t==='+'?'var(--green)':t==='-'?'var(--red)':t==='P'?'var(--accent)':'var(--bg3)';
+    return '<div class="grid-trial-dot" style="background:'+bg+';color:'+(t?'#fff':'var(--border)')+'">'+( t||'')+'</div>';
+  }).join('');
+
+  // 참고 노트 미리보기
+  const noteKey = p.code+'_'+curStoIdx;
+  const note = (DB.customStoNotes||{})[noteKey]||{};
+  const notePreview = note.sd ? '<div style="font-size:10px;color:var(--accent);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📌 '+note.sd+'</div>' : '';
+
+  return '<div class="grid-card'+(isActive?' active':'')+(isMastery?' mastery':'')+'" id="gc-'+p.code+'" data-prog-code="'+p.code+'">'
+    +'<div class="grid-card-header" data-select-prog="'+p.code+'">'
+    +'<span class="grid-card-code">'+p.code+'</span>'
+    +'<span class="grid-card-name">'+p.name+'</span>'
+    +(pct!==null?'<span class="grid-card-pct" style="color:'+pctColor+'">'+pct+'%</span>':'')
+    +'</div>'
+    +'<div class="grid-sto-tabs">'+stoTabs+'</div>'
+    +'<div class="grid-sto-name">'+(curSto?.name||'STO 없음')+'</div>'
+    +notePreview
+    +'<div class="grid-trial-bar">'+dots+'</div>'
+    +'<div class="grid-score-btns">'
+    +'<button class="grid-sc plus" data-score-code="'+p.code+'" data-score="+">+</button>'
+    +'<button class="grid-sc minus" data-score-code="'+p.code+'" data-score="-">−</button>'
+    +'<button class="grid-sc prompt" data-score-code="'+p.code+'" data-score="P">P</button>'
+    +'</div>'
+    +'</div>';
+}
+
+function openGroupManager() {
+  if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
+  const childId = S.child.id;
+  if (!DB.sessionGroups[childId]) DB.sessionGroups[childId] = [];
+  const groups = DB.sessionGroups[childId];
+  const codes = Object.keys(S.board);
+
+  // 간단한 프롬프트 기반 그룹 관리
+  const NL = String.fromCharCode(10);
+  const groupList = groups.map(function(g,i){return (i+1)+'. '+g.name+' ('+g.codes.join(',')+')'}).join(NL)||'없음';
+  const action = prompt('수업 흐름 그룹 관리'+NL+NL+'현재 그룹:'+NL+groupList+NL+NL+'입력: 그룹이름:코드1,코드2'+NL+'예: 인사시간:MND-1,TCT-2'+NL+'(초기화: "초기화" 입력)');
+  if (!action) return;
+  if (action.trim()==='초기화') {
+    DB.sessionGroups[childId] = [];
+    save(); saveAppDataToCloud();
+    renderGridView();
+    showToast('그룹 초기화됨');
+    return;
+  }
+  const parts = action.split(':');
+  if (parts.length!==2) { showToast('형식 오류: 이름:코드1,코드2','err'); return; }
+  const gName = parts[0].trim();
+  const gCodes = parts[1].split(',').map(function(c){return c.trim();}).filter(Boolean);
+  const existing = groups.find(function(g){return g.name===gName;});
+  if (existing) existing.codes = gCodes;
+  else groups.push({name:gName, codes:gCodes});
+  save(); saveAppDataToCloud();
+  renderGridView();
+  showToast(gName+' 그룹 저장됨','ok');
+}
+
+function gridSelectProg(code) {
+  S.current = code;
+  renderGridView();
+}
+
+function gridSelectSTO(code, idx) {
+  saveMemo();
+  if (S.board[code]) {
+    S.board[code].currentSto = idx;
+    if (S.current !== code) S.current = code;
+    renderGridView();
+  }
+}
+
+function gridInputScore(code, score) {
+  const prev = S.current;
+  S.current = code;
+  inputScore(score);
+  S.current = prev || code;
+  // 그리드 뷰 갱신
+  if (isGridView) renderGridView();
 }
 
 // ════ 아동 관리 (추가+수정) ════
