@@ -68,6 +68,15 @@ body.sb-collapsed .sb-toggle{left:28px}
 .grid-trial-bar{display:flex;gap:2px;flex-wrap:wrap}
 .grid-trial-dot{width:14px;height:14px;border-radius:3px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono)}
 
+/* ── 수업 흐름 ── */
+.flow-group{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px;min-width:120px;max-width:200px}
+.flow-group-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.flow-group-title input{background:none;border:none;outline:none;color:var(--text);font-size:11px;font-weight:600;font-family:var(--font);width:100%}
+.flow-drop{min-height:40px;border:1px dashed var(--border);border-radius:var(--r);padding:4px;display:flex;flex-direction:column;gap:3px}
+.flow-drop.drag-over{border-color:var(--accent);background:rgba(79,142,247,.08)}
+.flow-chip{font-size:10px;background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);border-radius:4px;padding:3px 6px;color:var(--accent);display:flex;align-items:center;justify-content:space-between;cursor:grab;user-select:none}
+.flow-chip button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0 2px;line-height:1}
+
 /* ── 어머님 모드 ── */
 .sto-ref-panel{background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.2);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
 .sto-ref-row{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
@@ -417,7 +426,18 @@ body.sb-collapsed .sb-toggle{left:28px}
       </div>
     </div>
     <!-- 그리드 뷰 -->
-    <div id="gridWrap" class="hidden grid-view"></div>
+    <div id="gridWrap" class="hidden" style="display:none;flex-direction:column;gap:10px">
+      <!-- 수업 흐름 구역 -->
+      <div id="flowArea" style="border:1px solid var(--border);border-radius:var(--rl);padding:10px;background:var(--bg2)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:12px;font-weight:600;color:var(--text2)">📍 수업 흐름</span>
+          <button onclick="addFlowGroup()" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px">+ 그룹 추가</button>
+        </div>
+        <div id="flowGroups" style="display:flex;gap:8px;flex-wrap:wrap;min-height:60px"></div>
+      </div>
+      <!-- 과제 카드 그리드 -->
+      <div id="cardGrid" class="grid-view"></div>
+    </div>
   </div>
 </div>
 
@@ -2030,9 +2050,7 @@ function renderTabs() {
       ondragover="tabDragOver(event)"
       ondrop="tabDrop(event,'${p.code}')"
       ondragleave="tabDragLeave(event)"
-      ontouchstart="tabTouchStart(event,'${p.code}')"
-      ontouchmove="tabTouchMove(event)"
-      ontouchend="tabTouchEnd(event,'${p.code}')">
+      ontouchstart="tabTouchStart(event,'${p.code}')">
       <span class="pt-code">${p.code}</span>
       <span class="pt-name" style="font-size:10px;color:var(--text2);margin-left:2px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span>
       ${consecutive80 ? `<span style="font-size:9px;background:var(--green);color:#fff;border-radius:3px;padding:1px 4px;margin-left:2px">🌟2회</span>` : ''}
@@ -2087,15 +2105,22 @@ let _touchClone = null;
 function tabTouchStart(e, code) {
   _touchDragCode = code;
   const el = e.currentTarget;
-  // 시각적 클론 생성
   _touchClone = el.cloneNode(true);
   _touchClone.style.cssText = 'position:fixed;opacity:0.8;pointer-events:none;z-index:9999;background:var(--bg3);border-radius:8px;padding:6px 10px;font-size:11px;';
   document.body.appendChild(_touchClone);
+
+  // passive:false로 touchmove/touchend 등록 (아이패드 스크롤 방지)
+  el.addEventListener('touchmove', tabTouchMove, {passive:false});
+  el.addEventListener('touchend', function handler(ev) {
+    el.removeEventListener('touchmove', tabTouchMove);
+    el.removeEventListener('touchend', handler);
+    tabTouchEnd(ev, code);
+  }, {passive:false});
 }
 
 function tabTouchMove(e) {
   if (!_touchClone) return;
-  e.preventDefault();
+  e.preventDefault(); // passive 이벤트 방지
   const t = e.touches[0];
   _touchClone.style.left = (t.clientX - 40) + 'px';
   _touchClone.style.top = (t.clientY - 20) + 'px';
@@ -4162,21 +4187,22 @@ function toggleGridView() {
     btn.style.color = 'var(--accent)';
     tabArea.classList.add('hidden');
     recWrap.classList.add('hidden');
-    gridWrap.classList.remove('hidden');
+    gridWrap.style.display = 'flex';
     renderGridView();
+    renderFlowGroups();
   } else {
     btn.textContent = '⊞ 그리드';
     btn.style.background = '';
     btn.style.color = '';
     tabArea.classList.remove('hidden');
     recWrap.classList.remove('hidden');
-    gridWrap.classList.add('hidden');
+    gridWrap.style.display = 'none';
     renderTabs(); renderRecPanel();
   }
 }
 
 function renderGridView() {
-  const wrap = document.getElementById('gridWrap');
+  const wrap = document.getElementById('cardGrid');
   if (!wrap) return;
 
   const entries = Object.values(S.board);
@@ -4194,89 +4220,22 @@ function renderGridView() {
     });
   }
 
-  // 이벤트 위임 등록
+  wrap.innerHTML = entries.map(function(p){ return buildGridCard(p); }).join('');
+
+  // 이벤트 위임
   if (!wrap._evtBound) {
     wrap._evtBound = true;
     wrap.addEventListener('click', function(e) {
-      // STO 탭
       const stoBtn = e.target.closest('[data-sto-btn]');
       if (stoBtn) { gridSelectSTO(stoBtn.dataset.code, Number(stoBtn.dataset.idx)); return; }
-      // 헤더 클릭 (과제 선택)
       const hdr = e.target.closest('[data-select-prog]');
       if (hdr) { gridSelectProg(hdr.dataset.selectProg); return; }
-      // 점수 버튼
       const sc = e.target.closest('[data-score-code]');
       if (sc) { gridInputScore(sc.dataset.scoreCode, sc.dataset.score); return; }
     });
   }
-
-  // 수업 흐름 그룹 적용
-  const childId = S.child?.id;
-  const groups = childId ? (DB.sessionGroups[childId]||[]) : [];
-  const groupedCodes = new Set(groups.flatMap(function(g){return g.codes||[];}));
-
-  // 그룹별로 렌더링
-  let html = '';
-
-  if (groups.length) {
-    // 그룹 있음: 그룹별로 묶어서 표시
-    groups.forEach(function(g) {
-      const gEntries = entries.filter(function(p){return (g.codes||[]).includes(p.code);});
-      if (!gEntries.length) return;
-      html += '<div style="grid-column:1/-1;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0 2px;border-bottom:1px solid var(--border);margin-bottom:2px">📍 '+g.name+'</div>';
-      html += gEntries.map(function(p){return buildGridCard(p);}).join('');
-    });
-    // 그룹 미배치 과제
-    const ungrouped = entries.filter(function(p){return !groupedCodes.has(p.code);});
-    if (ungrouped.length) {
-      html += '<div style="grid-column:1/-1;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0 2px;border-bottom:1px solid var(--border);margin-bottom:2px">📋 기타</div>';
-      html += ungrouped.map(function(p){return buildGridCard(p);}).join('');
-    }
-  } else {
-    html = entries.map(function(p){return buildGridCard(p);}).join('');
-  }
-
-  // 그룹 관리 버튼
-  html += '<div style="grid-column:1/-1;margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="openGroupManager()">⚙ 수업 흐름 그룹 관리</button></div>';
-  wrap.innerHTML = html;
-
-  // 이벤트 위임 등록
-  if (!wrap._evtBound) {
-    const curStoIdx = p.currentSto||0;
-    const allT = p.stos.flatMap(function(s){return [...s.trials,...(s.blocks||[]).flat()];}).filter(function(t){return t;});
-    const pct = allT.length ? Math.round(allT.filter(function(t){return t==='+'}).length/allT.length*100) : null;
-    const pctColor = pct===null?'var(--text3)':pct>=80?'var(--green)':pct>=50?'var(--accent)':'var(--red)';
-    const isActive = p.code===S.current;
-    const isMastery = pct!==null&&pct>=80;
-
-    // STO 탭들
-    const stoTabs = p.stos.map(function(sto,i){
-      const st=[...sto.trials,...(sto.blocks||[]).flat()].filter(function(t){return t;});
-      const sp=st.length?Math.round(st.filter(function(t){return t==='+'}).length/st.length*100):null;
-      const isMastered=sto.status==='mastered', isPaused=sto.status==='paused';
-      return '<button class="grid-sto-tab'+(i===curStoIdx?' active':'')+(isMastered?' mastered':'')+'"'
-        +' data-code="'+p.code+'" data-idx="'+i+'" data-sto-btn="1"'
-        +' title="'+sto.name+(sp!==null?' ('+sp+'%)':'')+(isMastered?' 🏆':isPaused?' ⏸':'')+'">'
-        +(isMastered?'🏆':isPaused?'⏸':'')+(i+1)
-        +(sp!==null?'<span style="font-size:9px;margin-left:2px;pointer-events:none">'+sp+'%</span>':'')
-        +'</button>';
-    }).join('');
-
-    // 현재 STO
-    const curSto = p.stos[curStoIdx];
-    const curT = [...(curSto?.trials||[]),...(curSto?.blocks||[]).flat()].filter(function(t){return t;});
-    const curPct = curT.length?Math.round(curT.filter(function(t){return t==='+'}).length/curT.length*100):null;
-
-    // 시행 도트
-    const dots = (curSto?.trials||[]).map(function(t){
-      const bg = t==='+'?'var(--green)':t==='-'?'var(--red)':t==='P'?'var(--accent)':'var(--bg3)';
-      const txt = t||'';
-      return '<div class="grid-trial-dot" style="background:'+bg+';color:'+(t?'#fff':'var(--border)')+'">'+txt+'</div>';
-    }).join('');
-
 }
 
-}
 
 function buildGridCard(p) {
   const curStoIdx = p.currentSto||0;
@@ -4330,35 +4289,94 @@ function buildGridCard(p) {
     +'</div>';
 }
 
-function openGroupManager() {
-  if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
+function addFlowGroup() {
+  if (!S.child) return;
+  const childId = S.child.id;
+  if (!DB.sessionGroups[childId]) DB.sessionGroups[childId] = [];
+  DB.sessionGroups[childId].push({name:'새 그룹', codes:[]});
+  save(); saveAppDataToCloud();
+  renderFlowGroups();
+}
+
+function renderFlowGroups() {
+  if (!S.child) return;
   const childId = S.child.id;
   if (!DB.sessionGroups[childId]) DB.sessionGroups[childId] = [];
   const groups = DB.sessionGroups[childId];
-  const codes = Object.keys(S.board);
+  const wrap = document.getElementById('flowGroups');
+  if (!wrap) return;
 
-  // 간단한 프롬프트 기반 그룹 관리
-  const NL = String.fromCharCode(10);
-  const groupList = groups.map(function(g,i){return (i+1)+'. '+g.name+' ('+g.codes.join(',')+')'}).join(NL)||'없음';
-  const action = prompt('수업 흐름 그룹 관리'+NL+NL+'현재 그룹:'+NL+groupList+NL+NL+'입력: 그룹이름:코드1,코드2'+NL+'예: 인사시간:MND-1,TCT-2'+NL+'(초기화: "초기화" 입력)');
-  if (!action) return;
-  if (action.trim()==='초기화') {
-    DB.sessionGroups[childId] = [];
-    save(); saveAppDataToCloud();
-    renderGridView();
-    showToast('그룹 초기화됨');
-    return;
-  }
-  const parts = action.split(':');
-  if (parts.length!==2) { showToast('형식 오류: 이름:코드1,코드2','err'); return; }
-  const gName = parts[0].trim();
-  const gCodes = parts[1].split(',').map(function(c){return c.trim();}).filter(Boolean);
-  const existing = groups.find(function(g){return g.name===gName;});
-  if (existing) existing.codes = gCodes;
-  else groups.push({name:gName, codes:gCodes});
-  save(); saveAppDataToCloud();
-  renderGridView();
-  showToast(gName+' 그룹 저장됨','ok');
+  wrap.innerHTML = groups.map(function(g, gi) {
+    const chipsHtml = (g.codes||[]).map(function(code) {
+      const p = S.board[code];
+      const label = p ? code+': '+p.name : code;
+      return '<div class="flow-chip" draggable="true" data-flow-chip="'+gi+'" data-chip-code="'+code+'">'
+        +'<span style="pointer-events:none;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px">'+label+'</span>'
+        +'<button data-gi="'+gi+'" data-code="'+code+'" class="flow-rm-chip">×</button>'
+        +'</div>';
+    }).join('');
+
+    return '<div class="flow-group" data-gi="'+gi+'">'
+      +'<div class="flow-group-title">'
+      +'<input value="'+g.name+'" data-gi="'+gi+'" class="flow-name-input" placeholder="그룹 이름">'
+      +'<button data-gi="'+gi+'" class="flow-del-group" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0;flex-shrink:0">×</button>'
+      +'</div>'
+      +'<div class="flow-drop" data-gi="'+gi+'" id="flow-drop-'+gi+'">'
+      +(chipsHtml||'<span style="font-size:10px;color:var(--text3)">과제 드래그</span>')
+      +'</div>'
+      +'</div>';
+  }).join('');
+
+  // 이벤트 리스너
+  wrap.querySelectorAll('.flow-name-input').forEach(function(el) {
+    el.addEventListener('change', function() {
+      const gi = Number(this.dataset.gi);
+      DB.sessionGroups[childId][gi].name = this.value;
+      save(); saveAppDataToCloud();
+    });
+  });
+  wrap.querySelectorAll('.flow-del-group').forEach(function(el) {
+    el.addEventListener('click', function() {
+      DB.sessionGroups[childId].splice(Number(this.dataset.gi),1);
+      save(); saveAppDataToCloud(); renderFlowGroups();
+    });
+  });
+  wrap.querySelectorAll('.flow-rm-chip').forEach(function(el) {
+    el.addEventListener('click', function() {
+      const gi=Number(this.dataset.gi), code=this.dataset.code;
+      DB.sessionGroups[childId][gi].codes = DB.sessionGroups[childId][gi].codes.filter(function(c){return c!==code;});
+      save(); saveAppDataToCloud(); renderFlowGroups();
+    });
+  });
+
+  // 드롭 영역 이벤트
+  wrap.querySelectorAll('.flow-drop').forEach(function(el) {
+    el.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('drag-over'); });
+    el.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+    el.addEventListener('drop', function(e) {
+      e.preventDefault(); this.classList.remove('drag-over');
+      const gi = Number(this.dataset.gi);
+      // 카드 그리드에서 드래그
+      const code = e.dataTransfer.getData('text/plain') || _dragCode;
+      if (!code) return;
+      if (!DB.sessionGroups[childId][gi].codes.includes(code)) {
+        DB.sessionGroups[childId][gi].codes.push(code);
+        save(); saveAppDataToCloud(); renderFlowGroups(); renderGridView();
+      }
+    });
+    // 터치 드롭 지원
+    el.addEventListener('touchend', function(e) {
+      const t = e.changedTouches[0];
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      const dropEl = target?.closest('.flow-drop');
+      if (!dropEl || !_touchDragCode) return;
+      const gi = Number(dropEl.dataset.gi);
+      if (!DB.sessionGroups[childId][gi].codes.includes(_touchDragCode)) {
+        DB.sessionGroups[childId][gi].codes.push(_touchDragCode);
+        save(); saveAppDataToCloud(); renderFlowGroups(); renderGridView();
+      }
+    });
+  });
 }
 
 function gridSelectProg(code) {
