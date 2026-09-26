@@ -9,10 +9,11 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
 :root{
-  --bg:#0f1117;--bg2:#171b26;--bg3:#1e2333;--bg4:#252a3a;
-  --border:#2a3045;--border2:#374060;
-  --text:#e8ecf4;--text2:#8b94b0;--text3:#4e5775;
-  --accent:#4f8ef7;--green:#34d48a;--amber:#f5a623;--red:#f05656;--purple:#9b6dff;
+  --bg:#f4f6fa;--bg2:#ffffff;--bg3:#eef1f6;--bg4:#e3e7ef;
+  --border:#dce1ea;--border2:#c3cad8;
+  --text:#1c2331;--text2:#4f596e;--text3:#8a93a6;
+  --accent:#2f6fe0;--green:#15935c;--amber:#c97a06;--red:#d63b3b;--purple:#7248d6;
+  color-scheme:light;
   --font:'Noto Sans KR',sans-serif;--mono:'DM Mono',monospace;
   --r:10px;--rl:14px;
 }
@@ -65,16 +66,22 @@ body.sb-collapsed .sb-toggle{left:28px}
 .grid-sc.minus:active{background:var(--red);color:#fff}
 .grid-sc.prompt{background:rgba(79,142,247,.15);color:var(--accent)}
 .grid-sc.prompt:active{background:var(--accent);color:#fff}
-.grid-trial-bar{display:flex;gap:2px;flex-wrap:wrap}
-.grid-trial-dot{width:14px;height:14px;border-radius:3px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono)}
+.grid-trial-bar{display:flex;flex-direction:column;gap:3px}
+.grid-trial-row{display:grid;grid-template-columns:16px repeat(10,1fr);gap:3px;align-items:center}
+.grid-trial-lbl{font-size:9px;color:var(--text3);font-family:var(--mono)}
+.grid-trial-dot{height:22px;border-radius:5px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono);background:var(--bg3);border:1px solid var(--border);color:var(--text3);user-select:none}
+.grid-trial-dot.tp{background:var(--green);border-color:var(--green);color:#fff;cursor:pointer}
+.grid-trial-dot.tm{background:var(--red);border-color:var(--red);color:#fff;cursor:pointer}
+.grid-trial-dot.tpp{background:var(--accent);border-color:var(--accent);color:#fff;cursor:pointer}
+.grid-trial-dot.tp:hover,.grid-trial-dot.tm:hover,.grid-trial-dot.tpp:hover{opacity:.7}
 
 /* ── 수업 흐름 ── */
-.flow-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:10px;min-width:240px;max-width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.flow-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:10px;min-width:280px;max-width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
 .flow-col-header{display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .flow-col-header input{background:none;border:none;outline:none;color:var(--text);font-size:12px;font-weight:600;font-family:var(--font);flex:1}
 .flow-col-cards{display:flex;flex-direction:column;gap:8px;min-height:80px;border-radius:var(--r);padding:4px;transition:background .15s}
 .flow-col-cards.drag-over{background:rgba(79,142,247,.08);border:1px dashed var(--accent)}
-.flow-ungrouped{background:var(--bg3);border:1px dashed var(--border);border-radius:var(--rl);padding:10px;min-width:240px;flex-shrink:0}
+.flow-ungrouped{background:var(--bg3);border:1px dashed var(--border);border-radius:var(--rl);padding:10px;min-width:280px;flex-shrink:0}
 
 /* ── 어머님 모드 카드 ── */
 .parent-prog-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px}
@@ -113,7 +120,7 @@ body.sb-collapsed .sb-toggle{left:28px}
 .topbar-meta{font-size:11px;color:var(--text3)}
 .content{padding:16px 20px;flex:1}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r);font-size:12px;font-family:var(--font);font-weight:500;cursor:pointer;border:none;outline:none;transition:all .15s}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#3d7de8}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#2560c9}
 .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg3);color:var(--text)}
 .btn-danger{background:rgba(240,86,86,.15);color:var(--red);border:1px solid rgba(240,86,86,.3)}.btn-danger:hover{background:rgba(240,86,86,.25)}
 .btn-sm{padding:4px 9px;font-size:11px}
@@ -257,7 +264,7 @@ body.sb-collapsed .sb-toggle{left:28px}
 .ccard:hover{border-color:var(--border2)}
 
 /* ══ 모달 ══ */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov{position:fixed;inset:0;background:rgba(20,28,45,.35);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s}
 .ov.open{opacity:1;pointer-events:all}
 .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:20px;width:500px;max-width:95vw;max-height:85vh;overflow-y:auto;transform:translateY(16px);transition:transform .2s}
 .ov.open .modal{transform:translateY(0)}
@@ -271,7 +278,7 @@ body.sb-collapsed .sb-toggle{left:28px}
 .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent)}
 
 /* ── 툴팁 ── */
-.chip-tooltip{position:absolute;z-index:200;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 10px;font-size:11px;color:var(--text);min-width:160px;max-width:220px;box-shadow:0 4px 16px rgba(0,0,0,.5);pointer-events:none;line-height:1.6}
+.chip-tooltip{position:absolute;z-index:200;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 10px;font-size:11px;color:var(--text);min-width:160px;max-width:220px;box-shadow:0 4px 16px rgba(20,28,45,.15);pointer-events:none;line-height:1.6}
 .chip-tooltip .tt-code{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}
 .chip-tooltip .tt-stos{color:var(--text2);font-size:10px}
 
@@ -474,12 +481,19 @@ body.sb-collapsed .sb-toggle{left:28px}
     <div class="topbar-title">진행 그래프</div>
     <div style="display:flex;gap:6px;align-items:center">
       <button id="parentModeBtn" onclick="toggleParentMode()" class="btn btn-ghost btn-sm">👨‍👩‍👧 어머님 모드</button>
-      <select id="gPer" onchange="renderG()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 8px;font-size:11px;font-family:var(--font);outline:none">
+      <select id="gPer" onchange="onGraphPeriodChange()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 8px;font-size:11px;font-family:var(--font);outline:none">
       <option value="0">오늘</option>
       <option value="1">1일</option>
       <option value="7">7일</option><option value="14">2주</option>
       <option value="30" selected>1달</option><option value="90">3달</option>
+      <option value="180">6달</option><option value="365">1년</option>
+      <option value="custom">📅 기간 직접 설정</option>
     </select>
+      <span id="gCustomRange" class="hidden" style="display:flex;align-items:center;gap:4px">
+        <input type="date" id="gFrom" onchange="renderG()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:4px 6px;font-size:11px;font-family:var(--font);outline:none">
+        <span style="font-size:11px;color:var(--text3)">~</span>
+        <input type="date" id="gTo" onchange="renderG()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:4px 6px;font-size:11px;font-family:var(--font);outline:none">
+      </span>
     </div>
   </div>
   <div class="content">
@@ -1032,7 +1046,8 @@ async function loadAppDataFromCloud() {
       DB.dailyNotes = { ...(DB.dailyNotes||{}), ...appData.dailyNotes };
     }
     if (appData?.stoStatus) {
-      DB.stoStatus = { ...(DB.stoStatus||{}), ...appData.stoStatus };
+      // stoStatus는 클라우드 우선 (완수 상태 보존을 위해 완전 덮어쓰기)
+      DB.stoStatus = appData.stoStatus;
     }
     if (appData?.customStoNotes) {
       DB.customStoNotes = { ...(DB.customStoNotes||{}), ...appData.customStoNotes };
@@ -1588,6 +1603,7 @@ function toggleParentMode() {
 
   if (isParentMode) {
     per.value = '0';
+    document.getElementById('gCustomRange')?.classList.add('hidden');
     btn.textContent = '📊 전문가 모드';
     btn.style.background = 'rgba(79,142,247,.15)';
     btn.style.color = 'var(--accent)';
@@ -1720,8 +1736,8 @@ function renderParentView() {
         labels: recentData2.map(function(d){return d.date;}),
         datasets: [{
           data: recentData2.map(function(d){return d.pct;}),
-          borderColor: 'var(--accent)',
-          backgroundColor: 'rgba(79,142,247,.1)',
+          borderColor: '#2f6fe0',
+          backgroundColor: 'rgba(47,111,224,.1)',
           borderWidth: 2, pointRadius: 4, fill: true, tension: 0.3
         }]
       },
@@ -1729,8 +1745,8 @@ function renderParentView() {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { ticks: { color: 'var(--text3)', font:{size:10} }, grid: { display: false } },
-          y: { min:0, max:100, ticks: { color:'var(--text3)', callback:function(v){return v+'%';}, font:{size:10} }, grid: { color:'rgba(255,255,255,.05)' } }
+          x: { ticks: { color: '#7b8499', font:{size:10} }, grid: { display: false } },
+          y: { min:0, max:100, ticks: { color:'#7b8499', callback:function(v){return v+'%';}, font:{size:10} }, grid: { color:'rgba(0,0,0,.06)' } }
         }
       }
     });
@@ -1911,7 +1927,7 @@ function toggleProg(code, name, source) {
             blocks: (s.blocks||[]).map(function(b){return [...b];}),
             memo: s.memo||'',
             taskMemo: s.taskMemo||'',
-            status: stoStatusMap[code+'_'+si] || s.status || 'active'
+            status: stoStatusMap.hasOwnProperty(code+'_'+si) ? stoStatusMap[code+'_'+si] : (s.status || 'active')
           };
         }),
         // 마스터에만 있는 신규 STO
@@ -3025,11 +3041,8 @@ function toggleStoStatus(code, idx) {
     const childId = S.child.id;
     if (!DB.stoStatus[childId]) DB.stoStatus[childId] = {};
     const key = code + '_' + idx;
-    if (sto.status === 'active') {
-      delete DB.stoStatus[childId][key]; // active는 기본값이므로 저장 불필요
-    } else {
-      DB.stoStatus[childId][key] = sto.status;
-    }
+    // active/mastered/paused 모두 명시적으로 저장 (key 삭제 방지)
+    DB.stoStatus[childId][key] = sto.status;
     save();
     saveAppDataToCloud();
   }
@@ -3121,12 +3134,12 @@ function inputScore(score) {
     if (idx===-1) { sto.trials.push(score); }
     else sto.trials[idx] = score;
   } else if ((sto.blocks||[]).length > 0) {
-    // 마지막 블록에 추가
-    const lastBlk = sto.blocks[sto.blocks.length-1];
-    if (lastBlk.filter(t=>t).length < 10) {
-      const idx = lastBlk.findIndex(t=>!t);
-      if (idx===-1) lastBlk.push(score);
-      else lastBlk[idx] = score;
+    // 빈 칸이 있는 첫 블록에 추가 (지운 칸 우선 채움)
+    const openBlk = sto.blocks.find(b=>b.filter(t=>t).length < 10);
+    if (openBlk) {
+      const idx = openBlk.findIndex(t=>!t);
+      if (idx===-1) openBlk.push(score);
+      else openBlk[idx] = score;
     } else {
       showToast('블록이 꽉 찼어요. "10회 추가 기록" 버튼을 누르세요');
       return;
@@ -3834,23 +3847,42 @@ function saveLTO() {
 }
 
 // ════ 그래프 ════
+// ════ 그래프 기간 ════
+function _localYMD(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function getGraphRange(){
+  const v = document.getElementById('gPer')?.value || '30';
+  const today = _localYMD(new Date());
+  if (v === 'custom') {
+    let f = document.getElementById('gFrom')?.value || '0000-01-01';
+    let t = document.getElementById('gTo')?.value || today;
+    if (f > t) { const x=f; f=t; t=x; }
+    return { from:f, to:t, days:-1 };
+  }
+  const days = parseInt(v);
+  if (days === 0) return { from:today, to:today, days:0 };
+  const c = new Date(); c.setDate(c.getDate()-days);
+  return { from:_localYMD(c), to:'9999-12-31', days };
+}
+function onGraphPeriodChange(){
+  const isCustom = document.getElementById('gPer').value === 'custom';
+  const box = document.getElementById('gCustomRange');
+  if (box) box.classList.toggle('hidden', !isCustom);
+  if (isCustom) {
+    const fEl=document.getElementById('gFrom'), tEl=document.getElementById('gTo');
+    if (!tEl.value) tEl.value=_localYMD(new Date());
+    if (!fEl.value) { const d=new Date(); d.setMonth(d.getMonth()-6); fEl.value=_localYMD(d); }
+  }
+  renderG();
+}
+
 function renderG() {
   if (!S.child) return;
-  const days = parseInt(document.getElementById('gPer').value);
-  const todayStr = new Date().toISOString().split('T')[0];
+  const rng = getGraphRange();
+  const days = rng.days;
   const allArchive = Object.values(DB.sessionArchive).flat();
   const fromSessions = DB.sessions.filter(s=>!allArchive.find(a=>a.id===s.id));
   const allSess = [...allArchive, ...fromSessions].filter(s=>s.childId===S.child.id);
-
-  let sess;
-  if (days === 0) {
-    // 오늘만
-    sess = allSess.filter(s=>s.date===todayStr).sort((a,b)=>a.date.localeCompare(b.date));
-  } else {
-    const cut = new Date(); cut.setDate(cut.getDate()-days);
-    const cutS = cut.toISOString().split('T')[0];
-    sess = allSess.filter(s=>s.date>=cutS).sort((a,b)=>a.date.localeCompare(b.date));
-  }
+  const sess = allSess.filter(s=>s.date>=rng.from && s.date<=rng.to).sort((a,b)=>a.date.localeCompare(b.date));
 
   const allT = sess.flatMap(s=>s.programs.flatMap(p=>
     p.stos.flatMap(st=>[...(st.trials||[]),...(st.blocks||[]).flat()])
@@ -3920,16 +3952,18 @@ function renderG() {
         Math.round(allT.filter(t=>t==='-').length/tot*100)
       ],
       backgroundColor:['rgba(52,212,138,.85)','rgba(79,142,247,.7)','rgba(240,86,86,.8)'],
-      borderColor:'#171b26',borderWidth:3
+      borderColor:'#ffffff',borderWidth:3
     }]},
     options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'right',labels:{color:'#8b94b0',font:{size:11},boxWidth:12}}}}
+      plugins:{legend:{position:'right',labels:{color:'#4f596e',font:{size:11},boxWidth:12}}}}
   });
 
   // pbars는 renderBarContent에서 처리
   const detSel=document.getElementById('detSel');
+  const prevDet=detSel.value;
   detSel.innerHTML='<option value="">-- 선택 --</option>';
   Object.keys(pm).forEach(code=>{detSel.innerHTML+=`<option value="${code}">${code} ${pm[code].name}</option>`;});
+  if (prevDet && pm[prevDet]) { detSel.value=prevDet; renderDet(); } else { dc('c3'); }
 
   // VB-MAPP 영역별 집계 저장
   S._areaData = {};
@@ -4003,14 +4037,12 @@ function renderDet() {
   const viewMode = document.getElementById('detViewMode')?.value || 'total';
   if (!code||!S.child) return;
   dc('c3');
-  const days=parseInt(document.getElementById('gPer').value);
-  const cut=new Date();cut.setDate(cut.getDate()-days);
-  const cutS=cut.toISOString().split('T')[0];
+  const rng=getGraphRange();
 
   const allArchive = Object.values(DB.sessionArchive).flat();
   const fromSessions = DB.sessions.filter(s=>!allArchive.find(a=>a.id===s.id));
   const sess=[...allArchive,...fromSessions]
-    .filter(s=>s.childId===S.child.id&&s.date>=cutS)
+    .filter(s=>s.childId===S.child.id&&s.date>=rng.from&&s.date<=rng.to)
     .sort((a,b)=>a.date.localeCompare(b.date));
 
   const ctx=document.getElementById('c3').getContext('2d');
@@ -4040,9 +4072,9 @@ function renderDet() {
     }));
     S.charts.c3=new Chart(ctx,{type:'line',data:{labels,datasets},
       options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-        plugins:{legend:{labels:{color:'#8b94b0',font:{size:10},boxWidth:10}}},
-        scales:{x:{ticks:{color:'#4e5775',font:{size:11}},grid:{color:'rgba(255,255,255,.05)'}},
-          y:{min:0,max:100,ticks:{color:'#4e5775',font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.05)'}}}}
+        plugins:{legend:{labels:{color:'#4f596e',font:{size:10},boxWidth:10}}},
+        scales:{x:{ticks:{color:'#7b8499',font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}},
+          y:{min:0,max:100,ticks:{color:'#7b8499',font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,.06)'}}}}
     });
   } else {
     const pts=[];
@@ -4060,17 +4092,17 @@ function renderDet() {
         {label:'정+촉구(%)',data:pts.map(p=>p.pp),borderColor:'#4f8ef7',borderWidth:2,pointRadius:4,pointBackgroundColor:'#4f8ef7',tension:.3,borderDash:[4,3],fill:false}
       ]},
       options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-        plugins:{legend:{labels:{color:'#8b94b0',font:{size:11}}}},
-        scales:{x:{ticks:{color:'#4e5775',font:{size:11}},grid:{color:'rgba(255,255,255,.05)'}},
-          y:{min:0,max:100,ticks:{color:'#4e5775',font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.05)'}}}}
+        plugins:{legend:{labels:{color:'#4f596e',font:{size:11}}}},
+        scales:{x:{ticks:{color:'#7b8499',font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}},
+          y:{min:0,max:100,ticks:{color:'#7b8499',font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,.06)'}}}}
     });
   }
 }
 
 function copt(mn,mx,u=''){return{responsive:true,maintainAspectRatio:false,
-  plugins:{legend:{labels:{color:'#8b94b0',font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.parsed.y}${u}`}}},
-  scales:{x:{ticks:{color:'#4e5775',font:{size:11}},grid:{color:'rgba(255,255,255,.05)'}},
-    y:{min:mn,max:mx,ticks:{color:'#4e5775',font:{size:11}},grid:{color:'rgba(255,255,255,.05)'}}}};}
+  plugins:{legend:{labels:{color:'#4f596e',font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.parsed.y}${u}`}}},
+  scales:{x:{ticks:{color:'#7b8499',font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}},
+    y:{min:mn,max:mx,ticks:{color:'#7b8499',font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}}}};}
 function dc(id){if(S.charts[id]){S.charts[id].destroy();delete S.charts[id];}}
 
 // ════ 히스토리 ════
@@ -4418,12 +4450,18 @@ function buildGridCard(p, gi) {
   const curT = [...(curSto?.trials||[]),...(curSto?.blocks||[]).flat()].filter(function(t){return t;});
   const curPct = curT.length?Math.round(curT.filter(function(t){return t==='+';}).length/curT.length*100):null;
 
+  // 기본 10칸 + 추가 블록 모두 표시 (기록된 칸 탭 → 지우기)
   const curBlocks = curSto?.blocks||[];
-  const activeDots = curBlocks.length > 0 ? curBlocks[curBlocks.length-1] : (curSto?.trials||[]);
-  const blockInfo = curBlocks.length > 0 ? '<span style="font-size:9px;color:var(--accent);margin-left:4px">블록'+curBlocks.length+'</span>' : '';
-  const dots = activeDots.map(function(t){
-    const bg = t==='+'?'var(--green)':t==='-'?'var(--red)':t==='P'?'var(--accent)':'var(--bg3)';
-    return '<div class="grid-trial-dot" style="background:'+bg+';color:'+(t?'#fff':'var(--border)')+'">'+( t||'')+'</div>';
+  const rowsData = [{row:-1, arr:(curSto?.trials||[])}].concat(curBlocks.map(function(b,bi){return {row:bi, arr:b};}));
+  const blockInfo = '';
+  const dots = rowsData.map(function(r){
+    const cells = r.arr.map(function(t, ti){
+      const cls = t==='+'?' tp':t==='-'?' tm':t==='P'?' tpp':'';
+      return '<div class="grid-trial-dot'+cls+'" data-dot-code="'+p.code+'" data-dot-row="'+r.row+'" data-dot-idx="'+ti+'"'
+        +' title="'+(t?(ti+1)+'번째 기록 · 탭하면 지우기':(ti+1)+'번째 칸')+'">'+(t==='-'?'−':(t||''))+'</div>';
+    }).join('');
+    return '<div class="grid-trial-row">'
+      +'<span class="grid-trial-lbl">'+(r.row<0?'':'B'+(r.row+1))+'</span>'+cells+'</div>';
   }).join('');
 
   // 참고 노트 미리보기
@@ -4571,6 +4609,8 @@ function _bindFlowEvents(wrap, childId, groups) {
   });
   // 카드 클릭 - stopPropagation으로 중복 방지
   wrap.addEventListener('click', function(e) {
+    const dot = e.target.closest('[data-dot-code]');
+    if (dot) { e.stopPropagation(); gridClearTrial(dot.dataset.dotCode, Number(dot.dataset.dotRow), Number(dot.dataset.dotIdx)); return; }
     const stoBtn = e.target.closest('[data-sto-btn]');
     if (stoBtn) { e.stopPropagation(); gridSelectSTO(stoBtn.dataset.code, Number(stoBtn.dataset.idx)); return; }
     const hdr = e.target.closest('[data-select-prog]');
@@ -4756,6 +4796,19 @@ function gridSelectSTO(code, idx) {
     if (S.current !== code) S.current = code;
     renderGridView();
   }
+}
+
+function gridClearTrial(code, row, idx) {
+  const p = S.board[code]; if (!p) return;
+  const sto = p.stos[p.currentSto||0]; if (!sto) return;
+  const arr = row < 0 ? sto.trials : (sto.blocks||[])[row];
+  if (!arr || !arr[idx]) return;          // 빈 칸은 무시
+  if (typeof pushUndo === 'function') pushUndo();
+  arr[idx] = null;
+  S.current = code;
+  autoSave();
+  renderFlowColumns();
+  showToast((row<0?'':'블록'+(row+1)+' ')+(idx+1)+'번째 기록을 지웠어요 (다음 입력이 이 칸에 들어가요)');
 }
 
 function gridInputScore(code, score) {
@@ -5044,7 +5097,7 @@ function renderWeekCalendar(grid, legend, title) {
   slots.forEach((slot,si)=>{
     const isHalf=slot.m===30;
     const rowBg=isHalf?'var(--bg)':'var(--bg2)';
-    const border='border-bottom:1px solid '+(isHalf?'var(--border)':'rgba(255,255,255,.04)');
+    const border='border-bottom:1px solid '+(isHalf?'var(--border)':'rgba(0,0,0,.05)');
     const slotLabel=String(slot.h).padStart(2,'0')+':'+String(slot.m).padStart(2,'0');
     html+='<div style="background:'+rowBg+';padding:2px 4px;text-align:right;'+border+';border-right:1px solid var(--border);color:var(--text3);font-size:10px;font-family:var(--mono);height:'+SLOT_PX+'px;box-sizing:border-box">'+slotLabel+'</div>';
 
