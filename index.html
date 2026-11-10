@@ -358,7 +358,7 @@ body.sb-collapsed .sb-toggle{left:28px}
   </div>
   <div class="content">
     <div class="sess-head">
-      <input type="date" id="sDate" onchange="S.editingSessionId=null;onDateChange(this.value)">
+      <input type="date" id="sDate" onchange="flushAutoSave();S.editingSessionId=null;onDateChange(this.value)">
       <input type="text" id="sTherapist" placeholder="치료사" value="LEJ" style="width:90px">
       <select id="sDur">
         <option value="50">50분</option>
@@ -549,10 +549,10 @@ body.sb-collapsed .sb-toggle{left:28px}
         <span style="font-size:12px;font-weight:600;color:var(--text)">📋 오늘 수업 일지</span>
         <div style="display:flex;gap:6px">
           <button class="btn btn-primary btn-sm" onclick="saveDailyNote()">저장</button>
-          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('dailyNotePanel').classList.add('hidden')">닫기</button>
+          <button class="btn btn-ghost btn-sm" onclick="closeDailyNote()">닫기</button>
         </div>
       </div>
-      <textarea id="dailyNoteText" rows="7" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:8px 10px;font-size:12px;font-family:var(--font);outline:none;resize:vertical;line-height:1.7" placeholder="일지 생성 중..."></textarea>
+      <textarea id="dailyNoteText" oninput="S.noteDirty=true" rows="7" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:8px 10px;font-size:12px;font-family:var(--font);outline:none;resize:vertical;line-height:1.7" placeholder="일지 생성 중..."></textarea>
       <div id="dailyNoteDate" style="font-size:10px;color:var(--text3);margin-top:4px"></div>
     </div>
     <div id="masteredSection" style="margin-bottom:12px"></div>
@@ -943,6 +943,7 @@ async function saveSessionToCloud(sessionData) {
       const { error } = await supa.from('session_records').insert(row);
       if (error) throw error;
     }
+    sessionData._synced = true; save();
     console.log('세션 클라우드 저장 성공 (일자별 단일)');
   } catch(e) { console.warn('saveSession 실패:', e); }
 }
@@ -978,34 +979,124 @@ async function loadAllSessionsFromCloud(studentId) {
       .order('session_date', { ascending: false });
     if (error || !data) return;
 
-    // 이 아동의 기존 로컬 세션 데이터 먼저 제거 (아동 혼재 방지)
-    Object.keys(DB.sessionArchive).forEach(dateStr => {
-      DB.sessionArchive[dateStr] = DB.sessionArchive[dateStr]
-        .filter(s => s.childId !== studentId);
-      if (!DB.sessionArchive[dateStr].length)
-        delete DB.sessionArchive[dateStr];
-    });
-
-    // 클라우드 데이터로 채우기
+    // 클라우드 기록 (날짜별 1개)
+    const byDate = {};
     data.forEach(row => {
       const sess = row.content;
-      if (!sess) return;
       const dateStr = (row.session_date || '').slice(0, 10);
-      if (!dateStr) return;
-      sess.childId = studentId; // student_id로 강제 지정
+      if (!sess || !dateStr) return;
+      sess.childId = studentId; // student_id로 강제 지정 (아동 혼재 방지)
+      sess.date = dateStr;
+      sess._synced = true;
+      byDate[dateStr] = sess;
+    });
+
+    // 이 기기 기록과 병합: 클라우드에 아직 못 올라간 기록·더 최신 기록은 지우지 않고 보존
+    const toUpload = [];
+    Object.keys(DB.sessionArchive).forEach(dateStr => {
+      const others = [];
+      DB.sessionArchive[dateStr].forEach(s => {
+        if (s.childId !== studentId) { others.push(s); return; }
+        const cs = byDate[dateStr];
+        if (cs) {
+          if ((s.savedAt || '') > (cs.savedAt || '')) { byDate[dateStr] = s; toUpload.push(s); }
+        } else if (!s._synced) {
+          byDate[dateStr] = s; toUpload.push(s);   // 업로드 실패/대기 중이던 기록
+        }
+        // 올라갔던 기록인데 클라우드에 없으면 다른 기기에서 삭제한 것 → 정리
+      });
+      if (others.length) DB.sessionArchive[dateStr] = others;
+      else delete DB.sessionArchive[dateStr];
+    });
+    Object.entries(byDate).forEach(([dateStr, sess]) => {
       if (!DB.sessionArchive[dateStr]) DB.sessionArchive[dateStr] = [];
-      const idx = DB.sessionArchive[dateStr].findIndex(s=>s.id===sess.id);
-      if (idx !== -1) DB.sessionArchive[dateStr][idx] = sess;
-      else DB.sessionArchive[dateStr].push(sess);
+      DB.sessionArchive[dateStr].push(sess);
     });
     save();
+    toUpload.forEach(s => saveSessionToCloud(s));
   } catch(e) { console.warn('loadAllSessions 실패:', e); }
 }
 
 // ── Supabase: 개별과제 + customStos 저장 ──
+// ════ STO 상태 저장소 ════
+// 키: "LTO코드::STO이름" (순서가 바뀌어도 유지), 값: {s:상태, t:변경시각}
+function _stoKey(code, name){ return code + '::' + name; }
+function _stEntry(v){ if (!v) return null; return (typeof v === 'string') ? {s:v, t:0} : v; }
+function getStoStatus(code, name, idx) {
+  const m = (S.child && DB.stoStatus[S.child.id]) || {};
+  const e = _stEntry(m[_stoKey(code, name)]) || (idx != null ? _stEntry(m[code + '_' + idx]) : null);
+  return e ? e.s : null;
+}
+function setStoStatus(code, name, status) {
+  if (!S.child) return;
+  const cid = S.child.id;
+  if (!DB.stoStatus[cid]) DB.stoStatus[cid] = {};
+  DB.stoStatus[cid][_stoKey(code, name)] = { s: status, t: Date.now() };
+}
+// 보드에 저장된 상태를 항상 다시 입힘 (어떤 경로로 보드를 만들든 유지)
+function applyStoStatuses() {
+  Object.values(S.board || {}).forEach(function(p){
+    (p.stos || []).forEach(function(s, i){
+      const st = getStoStatus(p.code, s.name, i);
+      if (st) s.status = st; else if (!s.status) s.status = 'active';
+    });
+  });
+}
+// 기기 간 병합: 나중에 바꾼 쪽이 이김 (옛 데이터끼리 같으면 완수/보류 우선)
+function _mergeStoStatus(a, b) {
+  const out = {};
+  [a || {}, b || {}].forEach(function(src){
+    Object.entries(src).forEach(function([cid, map]){
+      if (!out[cid]) out[cid] = {};
+      Object.entries(map || {}).forEach(function([k, v]){
+        const e = _stEntry(v), cur = _stEntry(out[cid][k]);
+        if (!e) return;
+        if (!cur || e.t > cur.t || (e.t === cur.t && e.s !== 'active')) out[cid][k] = e;
+      });
+    });
+  });
+  return out;
+}
+// 일지 병합: 아동별 (날짜+종류) 단위, 나중에 저장한 쪽이 이김 (삭제 표시 포함)
+function _noteKey(n){ return n.date + '|' + (n.type || 'note'); }
+function _mergeNotes(a, b) {
+  const out = {};
+  [a || {}, b || {}].forEach(function(src){
+    Object.entries(src).forEach(function([cid, list]){
+      const m = out[cid] || (out[cid] = {});
+      (list || []).forEach(function(n){
+        if (!n || !n.date) return;
+        const k = _noteKey(n), cur = m[k];
+        if (!cur || (n.createdAt || '') >= (cur.createdAt || '')) m[k] = n;
+      });
+    });
+  });
+  Object.keys(out).forEach(function(cid){ out[cid] = Object.values(out[cid]); });
+  return out;
+}
+
+// 저장 요청이 몰려도 한 번에 하나씩, 마지막 상태까지 반영
+let _appSaving = false, _appSaveAgain = false;
 async function saveAppDataToCloud() {
+  if (_appSaving) { _appSaveAgain = true; return; }
+  _appSaving = true;
+  try { do { _appSaveAgain = false; await _saveAppDataToCloudNow(); } while (_appSaveAgain); }
+  finally { _appSaving = false; }
+}
+
+async function _saveAppDataToCloudNow() {
   if (!IS_ONLINE) return;
   try {
+    // 다른 기기에서 바꾼 상태·일지를 덮어쓰지 않도록 클라우드 최신본과 먼저 병합
+    try {
+      const { data: cur } = await supa.from('app_settings').select('value').eq('key', 'app_data').limit(1);
+      const cloud = cur && cur[0] && cur[0].value;
+      if (cloud) {
+        DB.stoStatus = _mergeStoStatus(cloud.stoStatus, DB.stoStatus);
+        DB.dailyNotes = _mergeNotes(cloud.dailyNotes, DB.dailyNotes);
+        save();
+      }
+    } catch(e) {}
     const appData = {
       customPrograms: DB.customPrograms || [],
       customStos: DB.customStos || {},
@@ -1042,12 +1133,13 @@ async function loadAppDataFromCloud() {
     if (appData?.customStos && Object.keys(appData.customStos).length) {
       DB.customStos = { ...(DB.customStos||{}), ...appData.customStos };
     }
-    if (appData?.dailyNotes) {
-      DB.dailyNotes = { ...(DB.dailyNotes||{}), ...appData.dailyNotes };
-    }
-    if (appData?.stoStatus) {
-      // stoStatus는 클라우드 우선 (완수 상태 보존을 위해 완전 덮어쓰기)
-      DB.stoStatus = appData.stoStatus;
+    // 상태·일지: 덮어쓰지 않고 병합 (이 기기에서 바꾼 것도 보존)
+    const _stBefore = JSON.stringify(appData?.stoStatus || {});
+    const _ntBefore = JSON.stringify(appData?.dailyNotes || {});
+    DB.stoStatus = _mergeStoStatus(appData?.stoStatus, DB.stoStatus);
+    DB.dailyNotes = _mergeNotes(appData?.dailyNotes, DB.dailyNotes);
+    if (JSON.stringify(DB.stoStatus) !== _stBefore || JSON.stringify(DB.dailyNotes) !== _ntBefore) {
+      setTimeout(saveAppDataToCloud, 0);  // 이 기기에만 있던 변경을 클라우드로 올림
     }
     if (appData?.customStoNotes) {
       DB.customStoNotes = { ...(DB.customStoNotes||{}), ...appData.customStoNotes };
@@ -2162,6 +2254,7 @@ function selectProgFromMatrix(code) {
 }
 
 function renderTabs() {
+  applyStoStatuses();
   const area = document.getElementById('tabArea');
 
   // tabOrder 기반 정렬 (드래그로 변경된 순서 유지)
@@ -2757,6 +2850,7 @@ function saveTaskMemo(code, stoIdx, val) {
 
 // ════ 기록 패널 렌더 ════
 function renderRecPanel() {
+  applyStoStatuses();
   const wrap = document.getElementById('recWrap');
   const p = S.current ? S.board[S.current] : null;
   if (!p) {
@@ -3039,10 +3133,7 @@ function toggleStoStatus(code, idx) {
   // 아동별 영구 저장 (다음 세션에도 유지)
   if (S.child) {
     const childId = S.child.id;
-    if (!DB.stoStatus[childId]) DB.stoStatus[childId] = {};
-    const key = code + '_' + idx;
-    // active/mastered/paused 모두 명시적으로 저장 (key 삭제 방지)
-    DB.stoStatus[childId][key] = sto.status;
+    setStoStatus(code, sto.name, sto.status);
     save();
     saveAppDataToCloud();
   }
@@ -3220,6 +3311,7 @@ function clearCur() {
 
 // ════ 날짜 복사 ════
 function copyToDate() {
+  flushAutoSave(); // 지금 날짜 기록 먼저 저장
   if (!Object.keys(S.board).length) { showToast('복사할 프로그램이 없습니다','err'); return; }
   const newDate = prompt('복사할 날짜를 입력하세요 (예: 2026-04-22)', new Date().toISOString().split('T')[0]);
   if (!newDate || !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) { showToast('날짜 형식이 잘못됐어요','err'); return; }
@@ -3229,7 +3321,7 @@ function copyToDate() {
   Object.entries(S.board).forEach(([code, p]) => {
     copiedBoard[code] = {
       ...p,
-      stos: p.stos.map(s=>({ name:s.name, trials:Array(10).fill(null), blocks:[], memo:'' })),
+      stos: p.stos.map(s=>({ name:s.name, trials:Array(10).fill(null), blocks:[], memo:'', taskMemo:'', status:s.status||'active' })),
       currentSto: 0, memo: ''
     };
   });
@@ -3360,6 +3452,7 @@ function deleteSessionRecord(sessId, dateStr) {
 }
 
 function loadSessionFromArchive(sessId, dateStr) {
+  flushAutoSave(); // 지금 보드 기록 먼저 저장
   // 8번: 현재 보드에 기록이 있으면 경고
   const hasCurrent = Object.values(S.board).some(function(p){
     return (p.stos||[]).some(function(s){
@@ -3433,18 +3526,30 @@ function resetBoard() {
 
 // ════ 자동저장 ════
 let autoSaveTimer = null;
+let _autoSaveCtx = null;
 function autoSave() {
   clearTimeout(autoSaveTimer);
-  autoSaveTimer = setTimeout(async () => {
-    if (!S.child) return;
+  // 입력한 시점의 아동·날짜를 기억 (나중에 아동/날짜가 바뀌어도 원래 자리에 저장)
+  if (S.child) _autoSaveCtx = { childId: S.child.id, date: document.getElementById('sDate')?.value };
+  autoSaveTimer = setTimeout(() => { autoSaveTimer = null; _doAutoSave(); }, 5000);
+}
+// 대기 중인 자동저장을 지금 바로 실행 (아동 전환·날짜 변경·앱 닫기 직전)
+function flushAutoSave() {
+  if (!autoSaveTimer) return;
+  clearTimeout(autoSaveTimer); autoSaveTimer = null;
+  _doAutoSave();
+}
+async function _doAutoSave() {
+    const ctx = _autoSaveCtx; _autoSaveCtx = null;
+    if (!S.child || !ctx || ctx.childId !== S.child.id) return;
     saveMemo(); // 현재 포커스된 메모 동기화
-    const dateStr = document.getElementById('sDate')?.value;
+    const dateStr = ctx.date;
     if (!dateStr) return;
     // 프로그램이 하나라도 추가되어 있으면 저장 (기록 없어도)
     const progs = Object.values(S.board);
     if (!progs.length) return;
 
-    const sessionData = buildSessionData();
+    const sessionData = buildSessionData(dateStr);
     if (!sessionData) return;
 
     // 로컬 저장
@@ -3466,17 +3571,19 @@ function autoSave() {
       indicator.style.color = 'var(--green)';
       setTimeout(() => { if(indicator) indicator.textContent=''; }, 3000);
     }
-  }, 30000); // 30초 자동저장
 }
+// 앱을 닫거나 다른 앱으로 넘어갈 때 대기 중인 저장 실행 (아이패드 대응)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAutoSave(); });
+window.addEventListener('pagehide', flushAutoSave);
 
-function buildSessionData() {
+function buildSessionData(dateOverride) {
   if (!S.child) return null;
-  const dateStr = document.getElementById('sDate')?.value;
+  const dateStr = dateOverride || document.getElementById('sDate')?.value;
   const progs = Object.values(S.board);
   if (!progs.length) return null;  // 프로그램이 하나도 없으면 스킵 (saveSess에서 별도 처리)
 
   return {
-    id: S.editingSessionId || ('s_' + S.child.id + '_' + (document.getElementById('sDate')?.value||'').replace(/-/g,'')),
+    id: S.editingSessionId || ('s_' + S.child.id + '_' + (dateStr||'').replace(/-/g,'')),
     childId: S.child.id,
     date: dateStr,
     therapist: document.getElementById('sTherapist')?.value||'미입력',
@@ -4165,13 +4272,13 @@ function renderHist() {
   // 저장된 일지 목록 렌더
   const notesWrap = document.getElementById('dailyNotesList');
   if (notesWrap && S.child) {
-    const notes = (DB.dailyNotes[S.child.id]||[]).sort((a,b)=>b.date.localeCompare(a.date));
+    const notes = (DB.dailyNotes[S.child.id]||[]).filter(n=>!n.deleted).sort((a,b)=>b.date.localeCompare(a.date));
     if (notes.length) {
       notesWrap.innerHTML = '<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">📋 저장된 일지 ('+notes.length+'개)</div>'
         + notes.map((n,i) => '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:6px">'
           + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
-          + '<span style="font-size:11px;font-family:var(--mono);color:var(--accent)">'+n.date+'</span>'
-          + '<button class="btn btn-danger btn-sm" style="padding:2px 7px;font-size:10px" onclick="deleteDailyNote(\''+S.child.id+'\','+i+')">삭제</button>'
+          + '<span style="font-size:11px;font-family:var(--mono);color:var(--accent)">'+n.date+(n.type==='homework'?' <span style="font-family:var(--font);color:var(--text3)">· 가정학습 문자</span>':'')+'</span>'
+          + '<button class="btn btn-danger btn-sm" style="padding:2px 7px;font-size:10px" onclick="deleteDailyNote(\''+S.child.id+'\',\''+n.date+'\',\''+(n.type||'note')+'\')">삭제</button>'
           + '</div>'
           + '<div style="font-size:12px;color:var(--text);line-height:1.7;white-space:pre-line">'+n.text+'</div>'
           + '</div>').join('');
@@ -4181,13 +4288,29 @@ function renderHist() {
   }
 }
 
+// ════ 일지 패널 상태 ════
+// S.noteDirty: 생성/수정 후 아직 저장 안 됨
+function _notePanelOpen(){ const p=document.getElementById('dailyNotePanel'); return p && !p.classList.contains('hidden'); }
+function hasUnsavedNote(){ return !!S.noteDirty && _notePanelOpen() && !!document.getElementById('dailyNoteText')?.value.trim(); }
+function clearDailyNotePanel(){
+  const t=document.getElementById('dailyNoteText'); if (t) t.value='';
+  document.getElementById('dailyNotePanel')?.classList.add('hidden');
+  S.noteDirty=false; S.noteDate=null; S.noteType=null; S.noteChildId=null;
+}
+function closeDailyNote(){
+  if (hasUnsavedNote() && !confirm('저장하지 않은 일지가 있어요. 저장하지 않고 닫을까요?')) return;
+  clearDailyNotePanel();
+}
+function _openNotePanel(dateStr, type){
+  S.noteDate=dateStr; S.noteType=type; S.noteChildId=S.child.id; S.noteDirty=true;
+  const title=document.querySelector('#dailyNotePanel span');
+  if (title) title.textContent = type==='homework' ? '📱 가정학습 안내 문자' : '📋 수업 일지';
+}
+
 // ════ 오늘 일지 생성 (Claude API) ════
 function generateDailyNote() {
   if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
-  const existingText = document.getElementById('dailyNoteText')?.value?.trim();
-  if (existingText && existingText !== '일지 생성 중...') {
-    if (!confirm('저장되지 않은 일지가 있습니다. 새로 생성하면 삭제됩니다. 계속할까요?')) return;
-  }
+  if (hasUnsavedNote() && !confirm('저장하지 않은 일지가 있어요. 새로 생성하면 지금 내용은 사라져요. 계속할까요?')) return;
   const dateStr = document.getElementById('noteTargetDate')?.value
     || document.getElementById('sDate')?.value
     || new Date().toISOString().split('T')[0];
@@ -4200,6 +4323,7 @@ function generateDailyNote() {
   const textarea = document.getElementById('dailyNoteText');
   const dateLabel = document.getElementById('dailyNoteDate');
   panel.classList.remove('hidden');
+  _openNotePanel(dateStr, 'note');
   dateLabel.textContent = dateStr + ' · ' + S.child.name;
 
   const NL = String.fromCharCode(10);
@@ -4271,19 +4395,21 @@ function saveDailyNote() {
   if (!S.child) return;
   const text = document.getElementById('dailyNoteText')?.value?.trim();
   if (!text || text === '일지 생성 중...') { showToast('저장할 일지가 없습니다','err'); return; }
-  const dateStr = document.getElementById('sDate')?.value || new Date().toISOString().split('T')[0];
-  const childId = S.child.id;
+  // 생성할 때의 날짜·아동·종류로 저장 (화면 날짜가 달라도 정확히 저장)
+  const dateStr = S.noteDate || document.getElementById('sDate')?.value || new Date().toISOString().split('T')[0];
+  const childId = S.noteChildId || S.child.id;
+  const type = S.noteType || 'note';
 
   if (!DB.dailyNotes[childId]) DB.dailyNotes[childId] = [];
-  // 같은 날짜면 덮어쓰기
-  const idx = DB.dailyNotes[childId].findIndex(n=>n.date===dateStr);
-  const entry = { date: dateStr, text, createdAt: new Date().toISOString() };
+  // 같은 날짜·같은 종류면 덮어쓰기 (일지와 가정학습 문자는 따로 보관)
+  const idx = DB.dailyNotes[childId].findIndex(n=>n.date===dateStr && (n.type||'note')===type);
+  const entry = { date: dateStr, type, text, createdAt: new Date().toISOString() };
   if (idx !== -1) DB.dailyNotes[childId][idx] = entry;
   else DB.dailyNotes[childId].push(entry);
 
   save();
   saveAppDataToCloud();
-  document.getElementById('dailyNotePanel').classList.add('hidden');
+  clearDailyNotePanel();
   renderHist(); // 히스토리에 반영
   showToast('일지 저장됨 ✅','ok');
 }
@@ -4291,6 +4417,7 @@ function saveDailyNote() {
 // ════ 가정학습 안내 문자 생성 ════
 function generateHomeworkMsg() {
   if (!S.child) { showToast('아동을 선택해주세요','err'); return; }
+  if (hasUnsavedNote() && !confirm('저장하지 않은 일지가 있어요. 새로 생성하면 지금 내용은 사라져요. 계속할까요?')) return;
   const dateStr = document.getElementById('noteTargetDate')?.value
     || document.getElementById('sDate')?.value
     || new Date().toISOString().split('T')[0];
@@ -4353,15 +4480,20 @@ function generateHomeworkMsg() {
   const dateLabel=document.getElementById('dailyNoteDate');
   if(panel&&textarea){
     panel.classList.remove('hidden');
+    _openNotePanel(dateStr, 'homework');
     textarea.value=lines.join(NL);
-    if(dateLabel) dateLabel.textContent=dateStr+' · 가정학습 안내';
+    if(dateLabel) dateLabel.textContent=dateStr+' · '+S.child.name+' · 가정학습 안내';
   }
 }
 
 
-function deleteDailyNote(childId, idx) {
+function deleteDailyNote(childId, date, type) {
   if (!confirm('이 일지를 삭제할까요?')) return;
-  (DB.dailyNotes[childId]||[]).splice(idx,1);
+  type = type || 'note';
+  const list = DB.dailyNotes[childId] || (DB.dailyNotes[childId] = []);
+  const i = list.findIndex(n=>n.date===date && (n.type||'note')===type);
+  const tomb = { date, type, text:'', deleted:true, createdAt:new Date().toISOString() };
+  if (i !== -1) list[i] = tomb; else list.push(tomb);
   save(); saveAppDataToCloud();
   renderHist();
   showToast('일지 삭제됨');
@@ -4500,6 +4632,7 @@ function buildGridCard(p, gi) {
 }
 
 function renderFlowColumns() {
+  applyStoStatuses();
   const wrap = document.getElementById('flowColumns');
   if (!wrap) return;
   const childId = S.child?.id;
@@ -4829,6 +4962,13 @@ function renderChildSel() {
 }
 
 async function onChild(id) {
+  if (hasUnsavedNote()) {
+    if (!confirm('저장하지 않은 일지가 있어요. 저장하지 않고 다른 아동으로 넘어갈까요?')) {
+      const sel=document.getElementById('childSel'); if (sel) sel.value = S.child ? S.child.id : '';
+      return;
+    }
+  }
+  clearDailyNotePanel();
   // 아동 전환 시 선택기 강제 닫기
   S.pickerOpen = false;
   document.getElementById('picker')?.classList.add('hidden');
@@ -4837,7 +4977,7 @@ async function onChild(id) {
   // 아동 전환 전 현재 메모 + 매트릭스 저장
   saveMemo();
   saveGoalMatrix();
-  if (S.child && Object.keys(S.board).length) autoSave();
+  if (S.child && Object.keys(S.board).length) { autoSave(); flushAutoSave(); }
 
   // 기존 세션 보드 초기화
   S.board = {}; S.current = null; S.editingSessionId = null; S.tabOrder = [];
@@ -5011,6 +5151,7 @@ function doExport() {
 
 // ════ 페이지 전환 ════
 function go(page) {
+  flushAutoSave(); // 메뉴 이동 전 대기 중인 기록 저장
   ['rec','programs','graph','hist','attend','calendar','mastered','kids'].forEach(p=>{
     document.getElementById('p-'+p)?.classList.toggle('hidden',p!==page);
     document.getElementById('n-'+p)?.classList.toggle('active',p===page);
