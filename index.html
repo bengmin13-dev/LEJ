@@ -120,6 +120,22 @@ body.sb-collapsed .sb-toggle{left:28px}
 .ph-list span{font-size:11px;background:rgba(114,72,214,.08);color:var(--purple);border-radius:999px;padding:3px 4px 3px 10px}
 .ph-list button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px}
 .ph-empty{font-size:11px;color:var(--text3);margin-top:8px}
+.att-scroll{overflow-x:auto}
+.att-table{border-collapse:collapse;font-size:12px;min-width:100%}
+.att-table th{font-size:10px;font-weight:500;color:var(--text3);padding:4px 2px;text-align:center;border-bottom:1px solid var(--border);line-height:1.2;min-width:26px}
+.att-table th span{font-size:9px}
+.att-table th.sun{color:var(--red)} .att-table th.sat{color:var(--accent)}
+.att-table th.today{background:rgba(47,111,224,.1);border-radius:6px 6px 0 0}
+.att-table td{border-bottom:1px solid var(--border);text-align:center;padding:0}
+.att-name{text-align:left!important;padding:6px 8px!important;white-space:nowrap;position:sticky;left:0;background:var(--bg2);z-index:1;font-weight:500;color:var(--text)}
+.att-cell{height:32px;min-width:26px;cursor:pointer;font-weight:700;font-size:12px;user-select:none}
+.att-cell:hover{background:var(--bg3)}
+.att-cell.sched{background:rgba(47,111,224,.05)}
+.att-cell.today{outline:1.5px solid rgba(47,111,224,.45);outline-offset:-2px}
+.att-cell.st-present{color:var(--green)} .att-cell.st-makeup{color:var(--amber)} .att-cell.st-absent{color:var(--red)} .att-cell.st-cancel{color:var(--text3)}
+.att-cell.auto{font-weight:400}
+.att-sum{font-family:var(--mono);font-weight:600;padding:0 8px!important;min-width:40px}
+.att-fee{white-space:nowrap;color:var(--text);font-size:11px}
 .sm-sep{height:1px;background:var(--border);margin:2px 4px}
 .st-pill.st-split{background:rgba(114,72,214,.1);border-color:rgba(114,72,214,.35);color:var(--purple)}
 .kind-chips{display:flex;flex-wrap:wrap;gap:5px}
@@ -1296,6 +1312,7 @@ async function _saveAppDataToCloudNow() {
         DB.stoMemos = _mergeTimed(cloud.stoMemos, DB.stoMemos);
         DB.stoPhases = _mergeTimed(cloud.stoPhases, DB.stoPhases);
         DB.stoSplits = _mergeTimed(cloud.stoSplits, DB.stoSplits);
+        DB.attendance = _mergeTimed(_attNorm(cloud.attendance), _attNorm(DB.attendance));
         save();
       }
     } catch(e) {}
@@ -1309,6 +1326,7 @@ async function _saveAppDataToCloudNow() {
       stoMemos: DB.stoMemos || {},
       stoPhases: DB.stoPhases || {},
       stoSplits: DB.stoSplits || {},
+      attendance: _attNorm(DB.attendance),
       sessionGroups: DB.sessionGroups || {},
       archivedProgs: DB.archivedProgs || {},
       goalMatrix: goalMatrixStore || {}
@@ -1348,8 +1366,10 @@ async function loadAppDataFromCloud() {
     const _phBefore = JSON.stringify([appData?.stoPhases || {}, appData?.stoSplits || {}]);
     DB.stoPhases = _mergeTimed(appData?.stoPhases, DB.stoPhases);
     DB.stoSplits = _mergeTimed(appData?.stoSplits, DB.stoSplits);
+    const _atBefore = JSON.stringify(_attNorm(appData?.attendance));
+    DB.attendance = _mergeTimed(_attNorm(appData?.attendance), _attNorm(DB.attendance));
     migrateLegacyStoData();
-    if (JSON.stringify(DB.stoStatus) !== _stBefore || JSON.stringify(DB.dailyNotes) !== _ntBefore || JSON.stringify(DB.stoMemos) !== _mmBefore || JSON.stringify([DB.stoPhases, DB.stoSplits]) !== _phBefore) {
+    if (JSON.stringify(DB.stoStatus) !== _stBefore || JSON.stringify(DB.dailyNotes) !== _ntBefore || JSON.stringify(DB.stoMemos) !== _mmBefore || JSON.stringify([DB.stoPhases, DB.stoSplits]) !== _phBefore || JSON.stringify(DB.attendance) !== _atBefore) {
       setTimeout(saveAppDataToCloud, 0);  // 이 기기에만 있던 변경을 클라우드로 올림
     }
     if (appData?.customStoNotes) {
@@ -6290,6 +6310,129 @@ async function deleteChild(id, name) {
 
 function quickSel(id){document.getElementById('childSel').value=id;onChild(id);go('rec');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+
+// ════ 출결 관리 ════
+// DB.attendance = { childId: { "YYYY-MM-DD": { s:'present'|'makeup'|'absent'|'cancel'|'none', t } } }
+const ATT_LABEL = { present:'출석', makeup:'보강', absent:'결석', cancel:'취소' };
+const ATT_SHORT = { present:'●', makeup:'보', absent:'결', cancel:'취' };
+const ATT_CYCLE = ['present','makeup','absent','cancel','none'];
+// 예전 형식(문자열 값)도 읽을 수 있게 정리
+function _attNorm(a) {
+  const out = {};
+  Object.entries(a || {}).forEach(([cid, m]) => {
+    out[cid] = {};
+    Object.entries(m || {}).forEach(([d, v]) => {
+      if (!v) return;
+      if (typeof v === 'string') {
+        const map = { '출석':'present','보강':'makeup','결석':'absent','취소':'cancel', present:'present', makeup:'makeup', absent:'absent', cancel:'cancel' };
+        out[cid][d] = { s: map[v] || v, t: 0 };
+      } else out[cid][d] = v;
+    });
+  });
+  return out;
+}
+function _hasSession(cid, date) {
+  return (DB.sessionArchive[date] || []).some(s => s.childId === cid && (s.programs || []).length)
+    || DB.sessions.some(s => s.childId === cid && s.date === date && (s.programs || []).length);
+}
+// 칸 상태: 직접 표시한 값 → 없으면 세션 기록이 있는 날은 자동 출석
+function attStatus(cid, date) {
+  const e = ((DB.attendance || {})[cid] || {})[date];
+  if (e && e.s) return { s: e.s === 'none' ? '' : e.s, manual: true };
+  return _hasSession(cid, date) ? { s: 'present', manual: false } : { s: '', manual: false };
+}
+function initAttend() {
+  DB.attendance = _attNorm(DB.attendance);
+  const sel = document.getElementById('attendMonth');
+  const prev = sel.value;
+  const now = new Date(), opts = [];
+  for (let i = -12; i <= 1; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    opts.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+  }
+  const cur = _localYMD(now).slice(0, 7);
+  sel.innerHTML = opts.reverse().map(m => '<option value="' + m + '">' + m.replace('-', '년 ') + '월</option>').join('');
+  sel.value = prev && opts.includes(prev) ? prev : cur;
+  renderAttend();
+}
+function renderAttend() {
+  const ym = document.getElementById('attendMonth').value; if (!ym) return;
+  const [y, m] = ym.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const DOW = ['일','월','화','수','목','금','토'];
+  const today = _localYMD(new Date());
+  const kids = DB.children;
+  const wrap = document.getElementById('attendTable');
+  if (!kids.length) { wrap.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px">등록된 아동이 없어요</div>'; return; }
+  const dates = Array.from({ length: days }, (_, i) => { const d = new Date(y, m - 1, i + 1); return { ds: _localYMD(d), day: i + 1, dow: DOW[d.getDay()] }; });
+  let html = '<div class="att-scroll"><table class="att-table"><thead><tr><th class="att-name">아동</th>'
+    + dates.map(d => '<th class="' + (d.dow === '일' ? 'sun' : d.dow === '토' ? 'sat' : '') + (d.ds === today ? ' today' : '') + '">' + d.day + '<br><span>' + d.dow + '</span></th>').join('')
+    + '<th class="att-sum">출석</th><th class="att-sum">보강</th><th class="att-sum">결석</th><th class="att-sum">취소</th><th class="att-sum">금액</th></tr></thead><tbody>';
+  kids.forEach(k => {
+    const schedDays = (k.schedule || []).map(s => s.day).concat(k.scheduleDays || []);
+    const cnt = { present: 0, makeup: 0, absent: 0, cancel: 0 };
+    const cells = dates.map(d => {
+      const a = attStatus(k.id, d.ds);
+      if (a.s) cnt[a.s]++;
+      const cls = ['att-cell', a.s ? 'st-' + a.s : '', a.s && !a.manual ? 'auto' : '', schedDays.includes(d.dow) ? 'sched' : '', d.ds === today ? 'today' : ''].filter(Boolean).join(' ');
+      const tip = d.ds + ' ' + (a.s ? ATT_LABEL[a.s] + (a.manual ? '' : ' (세션 기록으로 자동)') : '') ;
+      return '<td class="' + cls + '" data-att-cid="' + k.id + '" data-att-date="' + d.ds + '" title="' + tip + '">' + (a.s ? (a.manual ? ATT_SHORT[a.s] : '○') : '') + '</td>';
+    }).join('');
+    const rate = Number(k.rate) || 0;
+    const fee = rate * (cnt.present + cnt.makeup);
+    html += '<tr><td class="att-name">' + k.name + '</td>' + cells
+      + '<td class="att-sum" style="color:var(--green)">' + cnt.present + '</td><td class="att-sum" style="color:var(--amber)">' + cnt.makeup + '</td>'
+      + '<td class="att-sum" style="color:var(--red)">' + cnt.absent + '</td><td class="att-sum" style="color:var(--text3)">' + cnt.cancel + '</td>'
+      + '<td class="att-sum att-fee">' + (rate ? fee.toLocaleString() + '원' : '-') + '</td></tr>';
+  });
+  html += '</tbody></table></div><div style="font-size:11px;color:var(--text3);margin-top:6px">○ = 세션 기록이 있어 자동 출석 · ● 보 결 취 = 직접 표시 · 옅은 칸 = 수업 요일 · 금액 = 세션 단가 × (출석+보강)</div>';
+  wrap.innerHTML = html;
+}
+document.addEventListener('click', e => {
+  const td = e.target.closest('[data-att-cid]'); if (!td) return;
+  const cid = td.dataset.attCid, date = td.dataset.attDate;
+  const cur = attStatus(cid, date);
+  // 자동 출석(○)은 첫 클릭에 '출석' 확정, 그 다음부터 순서대로
+  let next;
+  if (!cur.manual && cur.s === 'present') next = 'makeup';
+  else next = ATT_CYCLE[(ATT_CYCLE.indexOf(cur.s || 'none') + 1) % ATT_CYCLE.length];
+  if (!cur.manual && !cur.s) next = 'present';
+  if (!DB.attendance[cid]) DB.attendance[cid] = {};
+  DB.attendance[cid][date] = { s: next, t: Date.now() };
+  save(); saveAppDataToCloud();
+  renderAttend();
+});
+// 엑셀 내보내기 (실패하면 CSV로)
+async function exportExcel() {
+  const ym = document.getElementById('attendMonth').value; if (!ym) return;
+  const [y, m] = ym.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const head = ['아동'].concat(Array.from({ length: days }, (_, i) => String(i + 1))).concat(['출석','보강','결석','취소','세션단가','금액']);
+  const rows = DB.children.map(k => {
+    const cnt = { present: 0, makeup: 0, absent: 0, cancel: 0 };
+    const cells = Array.from({ length: days }, (_, i) => {
+      const a = attStatus(k.id, _localYMD(new Date(y, m - 1, i + 1)));
+      if (a.s) cnt[a.s]++;
+      return a.s ? ATT_LABEL[a.s] : '';
+    });
+    const rate = Number(k.rate) || 0;
+    return [k.name].concat(cells).concat([cnt.present, cnt.makeup, cnt.absent, cnt.cancel, rate, rate * (cnt.present + cnt.makeup)]);
+  });
+  const fname = '출결_' + ym;
+  try {
+    if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const ws = XLSX.utils.aoa_to_sheet([head].concat(rows));
+    ws['!cols'] = [{ wch: 10 }].concat(Array(days).fill({ wch: 4 })).concat([{ wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 9 }, { wch: 11 }]);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, ym);
+    XLSX.writeFile(wb, fname + '.xlsx');
+    showToast('엑셀 파일을 내려받았어요', 'ok');
+  } catch (err) {
+    const csv = '﻿' + [head].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = fname + '.csv'; a.click();
+    showToast('CSV 파일로 내려받았어요 (엑셀에서 열 수 있어요)', 'ok');
+  }
+}
 
 function doExport() {
   const a=document.createElement('a');
