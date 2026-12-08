@@ -92,6 +92,63 @@ body.sb-collapsed .sb-toggle{left:28px}
 .parent-sto-chip{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:500}
 
 /* ── 어머님 모드 ── */
+.save-chip{font-size:11px;color:var(--text3);padding:3px 9px;border-radius:999px;background:var(--bg3);white-space:nowrap}
+.save-chip.ok,.save-chip.local{color:var(--green);background:rgba(21,147,92,.1)}
+.save-chip.pending{color:var(--amber);background:rgba(201,122,6,.1)}
+.st-pill{border:1px solid var(--border);background:var(--bg2);color:var(--text2);border-radius:999px;font-size:11px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-family:var(--font)}
+.st-pill.st-mastered{background:rgba(21,147,92,.12);border-color:rgba(21,147,92,.4);color:var(--green);opacity:1}
+.st-pill.st-paused{background:rgba(201,122,6,.12);border-color:rgba(201,122,6,.4);color:var(--amber)}
+.today-kids{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.today-kids:empty{display:none}
+.tk-lbl{font-size:11px;color:var(--text3);margin-right:2px}
+.tk-btn{border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:6px 12px;font-size:13px;font-family:var(--font);color:var(--text);cursor:pointer}
+.tk-btn b{font-family:var(--mono);font-weight:600;color:var(--text2);font-size:12px}
+.tk-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tk-btn.on b{color:#fff}
+.prog-search{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;font-family:var(--font);color:var(--text);outline:none;margin-bottom:8px}
+.prog-search:focus{border-color:var(--accent)}
+.search-hits{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow-y:auto}
+.search-hit{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--bg2);border-radius:8px;padding:7px 10px;cursor:pointer;text-align:left;font-family:var(--font)}
+.search-hit.on{background:rgba(47,111,224,.1);border-color:rgba(47,111,224,.45)}
+.sh-code{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:58px}
+.sh-name{flex:1;font-size:13px;color:var(--text)}
+.sh-src{font-size:10px;color:var(--text3)}
+.ph-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+.ph-table th{text-align:left;font-size:10px;color:var(--text3);font-weight:500;padding:5px 8px;border-bottom:1px solid var(--border)}
+.ph-table td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--text2)}
+.ph-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ph-list span{font-size:11px;background:rgba(114,72,214,.08);color:var(--purple);border-radius:999px;padding:3px 4px 3px 10px}
+.ph-list button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px}
+.ph-empty{font-size:11px;color:var(--text3);margin-top:8px}
+.sm-sep{height:1px;background:var(--border);margin:2px 4px}
+.st-pill.st-split{background:rgba(114,72,214,.1);border-color:rgba(114,72,214,.35);color:var(--purple)}
+.kind-chips{display:flex;flex-wrap:wrap;gap:5px}
+.kind-chip{border:1px solid var(--border);background:var(--bg3);border-radius:999px;padding:5px 10px;font-size:12px;font-family:var(--font);color:var(--text2);cursor:pointer}
+.kind-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.phase-note{font-size:11.5px;color:var(--purple);background:rgba(114,72,214,.07);border-radius:6px;padding:4px 8px;margin:-4px 0 8px}
+.phase-note span{color:var(--text3)}
+.form-pop{position:fixed;z-index:3000;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 30px rgba(20,28,45,.18);padding:14px;width:300px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:4px}
+.form-pop-title{font-size:13px;font-weight:600;margin-bottom:6px}
+.form-pop label{font-size:11px;color:var(--text2);margin-top:6px}
+.form-pop label span{color:var(--text3)}
+.form-pop input,.form-pop textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:var(--font);color:var(--text);outline:none;resize:vertical}
+.form-pop input:focus,.form-pop textarea:focus{border-color:var(--accent)}
+.form-pop-btns{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.rec-wrap>.rec-head{border-radius:var(--rl) var(--rl) 0 0}
+.status-menu{position:fixed;z-index:3000;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 30px rgba(20,28,45,.18);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:190px}
+.status-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid transparent;background:none;border-radius:8px;padding:9px 12px;cursor:pointer;font-family:var(--font);text-align:left}
+.status-menu button b{font-size:14px;color:var(--text)}
+.status-menu button span{font-size:11px;color:var(--text3)}
+.status-menu button:hover{background:var(--bg3)}
+.status-menu button.on{background:rgba(47,111,224,.08);border-color:rgba(47,111,224,.35)}
+.sto-sticky{background:#fff8d6;border:1px solid #f0d77a;border-radius:var(--r);padding:7px 9px;margin-bottom:10px}
+.sto-sticky.compact{margin:6px 0 4px;padding:5px 7px}
+.sto-sticky-lbl{font-size:10px;font-weight:700;color:#8a6a00;margin-bottom:2px}
+.sto-sticky-input{width:100%;background:transparent;border:none;outline:none;resize:none;font-family:var(--font);font-size:13px;line-height:1.5;color:#3d3000;min-height:22px;overflow:hidden;display:block}
+.sto-sticky.compact .sto-sticky-input{font-size:11.5px}
+.sto-sticky-input::placeholder{color:#b49a4a}
+.sto-sticky:focus-within{border-color:#d9a400;box-shadow:0 0 0 2px rgba(217,164,0,.18)}
+.sto-trend-line{font-size:11px;color:var(--text3);margin:-4px 0 8px;font-family:var(--mono)}
 .sto-ref-panel{background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.2);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
 .sto-ref-row{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
 .sto-ref-label{font-size:10px;font-weight:700;color:var(--accent);min-width:60px;padding-top:1px}
@@ -160,7 +217,7 @@ body.sb-collapsed .sb-toggle{left:28px}
 .pt-cnt{font-size:10px;color:var(--text3);font-family:var(--mono)}
 
 /* ── 기록 패널 ── */
-.rec-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+.rec-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:visible}
 .rec-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--border)}
 .rec-code{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent)}
 .rec-name{font-size:13px;color:var(--text2)}
@@ -177,7 +234,9 @@ body.sb-collapsed .sb-toggle{left:28px}
 .sto-select.active-sto{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.1)}
 
 /* ── + P - 점수 버튼 ── */
-.score-btns{display:flex;gap:6px;margin-bottom:12px}
+.score-btns{display:flex;gap:6px;margin-bottom:12px;position:sticky;bottom:8px;z-index:20;background:var(--bg3);padding:6px;border-radius:12px;box-shadow:0 4px 14px rgba(20,28,45,.12)}
+.sc-undo{flex:0 0 64px;background:var(--bg2);color:var(--text2);border:1.5px solid var(--border2)!important;font-size:16px}
+.sc-undo:hover{background:var(--bg4)}
 .sc{flex:1;padding:12px 4px;border-radius:10px;border:2px solid transparent;font-size:20px;font-weight:700;font-family:var(--mono);cursor:pointer;transition:all .12s;text-align:center;line-height:1}
 .sc span{display:block;font-size:9px;font-weight:400;margin-top:4px;opacity:.75;letter-spacing:.04em}
 .sc:active{transform:scale(.94)}
@@ -283,8 +342,10 @@ body.sb-collapsed .sb-toggle{left:28px}
 .chip-tooltip .tt-stos{color:var(--text2);font-size:10px}
 
 /* ── 세션 총평 메모 ── */
-.session-note{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:8px 10px;font-size:12px;font-family:var(--font);outline:none;resize:vertical;min-height:56px;line-height:1.6;display:block;margin-bottom:10px}
-.session-note:focus{border-color:var(--accent)}
+.session-note{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;resize:none;height:34px;min-height:34px;line-height:1.5;display:block;margin-bottom:8px;transition:height .15s;overflow:hidden}
+.session-note:focus,.session-note.has-text:focus{border-color:var(--accent);height:96px;overflow:auto}
+.session-note.has-text{height:34px;text-overflow:ellipsis;white-space:nowrap}
+.session-note:focus{white-space:normal}
 
 /* ── 과제별 메모 ── */
 .task-memo{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:6px 9px;font-size:11px;font-family:var(--font);outline:none;resize:none;line-height:1.5;display:block;margin-bottom:10px}
@@ -349,14 +410,15 @@ body.sb-collapsed .sb-toggle{left:28px}
       <div class="topbar-meta" id="rec-meta">아동을 선택해주세요</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span id="autoSaveIndicator" style="font-size:10px;color:var(--text3)"></span>
-      <button class="btn btn-ghost btn-sm" onclick="copyToDate()" title="현재 프로그램 구성을 다른 날짜로 복사">📋 날짜 복사</button>
+      <span id="autoSaveIndicator" class="save-chip">자동 저장</span>
+      <button class="btn btn-ghost btn-sm" onclick="copyToDate(event)" title="현재 프로그램 구성을 다른 날짜로 복사">📋 날짜 복사</button>
       <button class="btn btn-ghost btn-sm" onclick="resetBoard()">↺ 초기화</button>
       <button class="btn btn-ghost btn-sm" id="gridViewBtn" onclick="toggleGridView()" title="그리드 뷰로 전환">⊞ 그리드</button>
-      <button class="btn btn-primary btn-sm" onclick="saveSess()">💾 저장</button>
+      <button class="btn btn-ghost btn-sm" onclick="saveSess()" title="자동 저장이 되지만, 지금 바로 저장하고 싶을 때">💾 지금 저장</button>
     </div>
   </div>
   <div class="content">
+    <div id="todayKids" class="today-kids"></div>
     <div class="sess-head">
       <input type="date" id="sDate" onchange="flushAutoSave();S.editingSessionId=null;onDateChange(this.value)">
       <input type="text" id="sTherapist" placeholder="치료사" value="LEJ" style="width:90px">
@@ -371,7 +433,7 @@ body.sb-collapsed .sb-toggle{left:28px}
         <option value="나쁨">😞 나쁨</option>
       </select>
       <button class="btn btn-ghost btn-sm" onclick="togglePicker()" id="pickerBtn">+ 프로그램 추가</button>
-      <button class="btn btn-ghost btn-sm" onclick="addAdHocProgram()" title="이 세션에만 저장되는 임시 과제">⚡ 즉석 추가</button>
+      <button class="btn btn-ghost btn-sm" onclick="addAdHocProgram(event)" title="이 세션에만 저장되는 임시 과제">⚡ 즉석 추가</button>
       <button class="btn btn-ghost btn-sm" onclick="showArchiveForDate()" id="archiveBtn" style="margin-left:auto">📂 기록 불러오기</button>
     </div>
     <!-- 날짜 아카이브 패널 -->
@@ -383,6 +445,8 @@ body.sb-collapsed .sb-toggle{left:28px}
     <!-- 선택기 -->
     <div class="picker hidden" id="picker">
       <div class="picker-title">오늘 세션 프로그램 선택</div>
+      <input type="search" id="progSearch" class="prog-search" placeholder="🔍 과제 이름이나 코드로 찾기 (예: 맨드, 표정, EQ-5G)" oninput="renderProgSearch(this.value)">
+      <div id="progSearchResults" class="hidden"></div>
       <div class="picker-tabs">
         <div class="picker-tab on" onclick="switchPickerTab('peak',this)">PEAK Gen</div>
         <div class="picker-tab" onclick="switchPickerTab('peq',this)">PEAK Equ</div>
@@ -403,6 +467,7 @@ body.sb-collapsed .sb-toggle{left:28px}
     <!-- 세션 총평 메모 -->
     <textarea id="sessionNote" class="session-note"
       placeholder="오늘 세션 총평 메모 (전반적인 컨디션, 환경, 특이사항 등)..."
+      oninput="this.classList.toggle('has-text', !!this.value.trim())"
       onchange="S.sessionNote=this.value;autoSave()"></textarea>
 
     <!-- 단기목표 매트릭스 -->
@@ -533,9 +598,12 @@ body.sb-collapsed .sb-toggle{left:28px}
         <select id="detViewMode" onchange="renderDet()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 8px;font-size:11px;font-family:var(--font);outline:none">
           <option value="total">LTO 전체 합산</option>
           <option value="sto">STO별 개별 라인</option>
+          <option value="phase">STO 하나 자세히 (조건 변경·쪼갠 단계)</option>
         </select>
+        <select id="detStoSel" class="hidden" onchange="renderDet()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:5px 8px;font-size:11px;font-family:var(--font);outline:none;max-width:320px"></select>
       </div>
       <div class="cw2"><canvas id="c3"></canvas></div>
+      <div id="detPhaseSummary"></div>
     </div>
   </div>
 </div>
@@ -842,7 +910,10 @@ const DB = {
   dailyNotes: {},    // { childId: [{date, text, createdAt}] }
   calEvents: [],     // [{id, date, title, color}]
   stoStatus: {},     // { childId: { "LTO코드_STOidx": 'active'|'mastered'|'paused' } }
-  customStoNotes: {}, // { "LTO코드_STOidx": { sd:'', reinforce:'', errorCorrection:'' } }
+  customStoNotes: {}, // (예전) { "LTO코드_STOidx": { sd, reinforce, errorCorrection } } — 초기값으로만 사용
+  stoMemos: {},       // { childId: { "LTO코드::STO이름": { text, t } } } 신경 쓸 부분 메모
+  stoPhases: {},      // { childId: { "LTO코드::STO이름::id": { code, name, date, kind, text, t, deleted } } } 조건 변경
+  stoSplits: {},      // { childId: { "LTO코드::원래STO": { code, parent, children:[], date, t } } } 쪼갠 단계
   sessionGroups: {},  // { childId: [{name:'인사시간', codes:['MND-1','TCT-2']}] }
   archivedProgs: {}, // { childId: [{code, name, stos, archivedAt, sessionDate}] }
 };
@@ -1030,10 +1101,37 @@ async function loadAllSessionsFromCloud(studentId) {
 // 키: "LTO코드::STO이름" (순서가 바뀌어도 유지), 값: {s:상태, t:변경시각}
 function _stoKey(code, name){ return code + '::' + name; }
 function _stEntry(v){ if (!v) return null; return (typeof v === 'string') ? {s:v, t:0} : v; }
-function getStoStatus(code, name, idx) {
+function getStoStatus(code, name) {
   const m = (S.child && DB.stoStatus[S.child.id]) || {};
-  const e = _stEntry(m[_stoKey(code, name)]) || (idx != null ? _stEntry(m[code + '_' + idx]) : null);
-  return e ? e.s : null;
+  const e = _stEntry(m[_stoKey(code, name)]);
+  return (e && e.s !== '_migrated') ? e.s : null;
+}
+// 이 LTO의 STO 이름 목록 (프로그램 편집 목록 → 원본 순)
+function _baseStoNames(code) {
+  if (DB.customStos && DB.customStos[code]) return DB.customStos[code];
+  const lto = findLTO(code);
+  return (lto?.stos || []).map(s => typeof s === 'string' ? s : (s.name || ''));
+}
+// 예전 방식(순서 번호 "코드_번호") 상태 기록을 STO 이름 기준으로 한 번만 옮기고, 다시는 읽지 않게 표시
+function migrateLegacyStoData() {
+  let changed = false;
+  Object.entries(DB.stoStatus || {}).forEach(([cid, map]) => {
+    Object.keys(map || {}).forEach(k => {
+      if (k.includes('::')) return;
+      const e = _stEntry(map[k]);
+      if (!e || e.s === '_migrated') return;
+      const m = k.match(/^(.+)_(\d+)$/);
+      if (m && e.s !== 'active') {
+        const name = _baseStoNames(m[1])[Number(m[2])];
+        const nk = name ? _stoKey(m[1], name) : null;
+        if (nk && !map[nk]) map[nk] = { s: e.s, t: 0 };
+      }
+      map[k] = { s: '_migrated', t: Date.now() };   // 이후 위치 기준으로는 절대 안 읽음
+      changed = true;
+    });
+  });
+  if (changed) save();
+  return changed;
 }
 function setStoStatus(code, name, status) {
   if (!S.child) return;
@@ -1045,8 +1143,7 @@ function setStoStatus(code, name, status) {
 function applyStoStatuses() {
   Object.values(S.board || {}).forEach(function(p){
     (p.stos || []).forEach(function(s, i){
-      const st = getStoStatus(p.code, s.name, i);
-      if (st) s.status = st; else if (!s.status) s.status = 'active';
+      s.status = getStoStatus(p.code, s.name) || 'active';
     });
   });
 }
@@ -1065,6 +1162,100 @@ function _mergeStoStatus(a, b) {
   });
   return out;
 }
+// 시각(t)이 있는 항목 병합: 아동별·키별로 나중에 바꾼 쪽이 이김
+function _mergeTimed(a, b) {
+  const out = {};
+  [a || {}, b || {}].forEach(function(src){
+    Object.entries(src).forEach(function([cid, map]){
+      if (!out[cid]) out[cid] = {};
+      Object.entries(map || {}).forEach(function([k, v]){
+        if (!v) return;
+        const cur = out[cid][k];
+        if (!cur || (v.t || 0) >= (cur.t || 0)) out[cid][k] = v;
+      });
+    });
+  });
+  return out;
+}
+
+// ── STO '신경 쓸 부분' 메모 ──
+function getStoMemo(code, name) {
+  if (!S.child) return '';
+  const e = ((DB.stoMemos || {})[S.child.id] || {})[_stoKey(code, name)];
+  if (e) return e.text || '';
+  return _legacyStoMemo(code, name);
+}
+// 아직 메모를 안 쓴 STO: 예전 치료사 참고 메모 + 가장 최근 회기의 SD/오류수정 메모를 초기값으로 보여줌
+function _legacyStoMemo(code, name) {
+  const parts = [];
+  const idx = _baseStoNames(code).indexOf(name);
+  const old = idx >= 0 ? (DB.customStoNotes || {})[code + '_' + idx] : null;
+  if (old) {
+    if (old.sd) parts.push('SD: ' + old.sd);
+    if (old.reinforce) parts.push('강화제: ' + old.reinforce);
+    if (old.errorCorrection) parts.push('오류수정: ' + old.errorCorrection);
+  }
+  if (S.child) {
+    const sess = Object.values(DB.sessionArchive || {}).flat()
+      .filter(s => s.childId === S.child.id)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    for (const s of sess) {
+      const pr = (s.programs || []).find(x => x.code === code);
+      const st = pr && (pr.stos || []).find(x => x.name === name);
+      if (st && st.taskMemo && st.taskMemo.trim()) { parts.push(st.taskMemo.trim()); break; }
+    }
+  }
+  return parts.join('\n');
+}
+let _memoCloudTimer = null;
+function setStoMemo(code, name, text) {
+  if (!S.child) return;
+  const cid = S.child.id;
+  if (!DB.stoMemos) DB.stoMemos = {};
+  if (!DB.stoMemos[cid]) DB.stoMemos[cid] = {};
+  DB.stoMemos[cid][_stoKey(code, name)] = { text: text, t: Date.now() };
+  save();
+  clearTimeout(_memoCloudTimer);
+  _memoCloudTimer = setTimeout(saveAppDataToCloud, 1500);
+}
+// STO 이름이 바뀌면 상태·메모도 새 이름으로 옮김 (allChildren: 프로그램 편집에서 바꾼 경우)
+function renameStoKeys(code, oldName, newName, allChildren) {
+  if (!oldName || !newName || oldName === newName) return;
+  const ok = _stoKey(code, oldName), nk = _stoKey(code, newName);
+  const cids = allChildren ? null : (S.child ? [S.child.id] : []);
+  [DB.stoStatus, DB.stoMemos].forEach(function(store){
+    Object.keys(store || {}).forEach(function(cid){
+      if (cids && !cids.includes(cid)) return;
+      const m = store[cid];
+      if (m && m[ok]) {
+        const v = Object.assign({}, m[ok], { t: Date.now() });
+        if (!m[nk]) m[nk] = v;
+        m[ok] = Object.assign({}, m[ok], { t: Date.now() }, store === DB.stoStatus ? { s: 'active' } : { text: '' });
+      }
+    });
+  });
+  save(); saveAppDataToCloud();
+}
+// 메모 입력칸 공통 HTML
+function stoMemoBox(code, name, compact) {
+  const txt = getStoMemo(code, name);
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return '<div class="sto-sticky' + (compact ? ' compact' : '') + '">'
+    + '<div class="sto-sticky-lbl">📌 신경 쓸 부분</div>'
+    + '<textarea class="sto-sticky-input" rows="1" data-memo-code="' + esc(code) + '" data-memo-name="' + esc(name) + '"'
+    + ' placeholder="이 STO 지시할 때 신경 쓸 부분 (탭해서 입력 · 자동 저장)">' + esc(txt) + '</textarea>'
+    + '</div>';
+}
+function _autoGrow(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 220) + 'px'; }
+document.addEventListener('input', function(e) {
+  const t = e.target;
+  if (!t.classList || !t.classList.contains('sto-sticky-input')) return;
+  _autoGrow(t);
+  setStoMemo(t.dataset.memoCode, t.dataset.memoName, t.value);
+});
+// 그려진 메모칸 높이 맞추기
+function growStickies(root) { (root || document).querySelectorAll('.sto-sticky-input').forEach(_autoGrow); }
+
 // 일지 병합: 아동별 (날짜+종류) 단위, 나중에 저장한 쪽이 이김 (삭제 표시 포함)
 function _noteKey(n){ return n.date + '|' + (n.type || 'note'); }
 function _mergeNotes(a, b) {
@@ -1102,6 +1293,9 @@ async function _saveAppDataToCloudNow() {
       if (cloud) {
         DB.stoStatus = _mergeStoStatus(cloud.stoStatus, DB.stoStatus);
         DB.dailyNotes = _mergeNotes(cloud.dailyNotes, DB.dailyNotes);
+        DB.stoMemos = _mergeTimed(cloud.stoMemos, DB.stoMemos);
+        DB.stoPhases = _mergeTimed(cloud.stoPhases, DB.stoPhases);
+        DB.stoSplits = _mergeTimed(cloud.stoSplits, DB.stoSplits);
         save();
       }
     } catch(e) {}
@@ -1112,6 +1306,9 @@ async function _saveAppDataToCloudNow() {
       dailyNotes: DB.dailyNotes || {},
       stoStatus: DB.stoStatus || {},
       customStoNotes: DB.customStoNotes || {},
+      stoMemos: DB.stoMemos || {},
+      stoPhases: DB.stoPhases || {},
+      stoSplits: DB.stoSplits || {},
       sessionGroups: DB.sessionGroups || {},
       archivedProgs: DB.archivedProgs || {},
       goalMatrix: goalMatrixStore || {}
@@ -1146,7 +1343,13 @@ async function loadAppDataFromCloud() {
     const _ntBefore = JSON.stringify(appData?.dailyNotes || {});
     DB.stoStatus = _mergeStoStatus(appData?.stoStatus, DB.stoStatus);
     DB.dailyNotes = _mergeNotes(appData?.dailyNotes, DB.dailyNotes);
-    if (JSON.stringify(DB.stoStatus) !== _stBefore || JSON.stringify(DB.dailyNotes) !== _ntBefore) {
+    const _mmBefore = JSON.stringify(appData?.stoMemos || {});
+    DB.stoMemos = _mergeTimed(appData?.stoMemos, DB.stoMemos);
+    const _phBefore = JSON.stringify([appData?.stoPhases || {}, appData?.stoSplits || {}]);
+    DB.stoPhases = _mergeTimed(appData?.stoPhases, DB.stoPhases);
+    DB.stoSplits = _mergeTimed(appData?.stoSplits, DB.stoSplits);
+    migrateLegacyStoData();
+    if (JSON.stringify(DB.stoStatus) !== _stBefore || JSON.stringify(DB.dailyNotes) !== _ntBefore || JSON.stringify(DB.stoMemos) !== _mmBefore || JSON.stringify([DB.stoPhases, DB.stoSplits]) !== _phBefore) {
       setTimeout(saveAppDataToCloud, 0);  // 이 기기에만 있던 변경을 클라우드로 올림
     }
     if (appData?.customStoNotes) {
@@ -2122,7 +2325,7 @@ function renderParentView() {
   const wrap = document.getElementById('parentView');
   if (!wrap) return;
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = _localYMD(new Date());
   const allSess = [...Object.values(DB.sessionArchive).flat(), ...DB.sessions]
     .filter(function(s){ return s.childId===S.child.id; })
     .sort(function(a,b){ return b.date.localeCompare(a.date); });
@@ -2256,7 +2459,7 @@ async function init() {
     }
   } catch(e){}
   load();  // 로컬스토리지 먼저 로드
-  const today = new Date().toISOString().split('T')[0];
+  const today = _localYMD(new Date());
   document.getElementById('sDate').value = today;
   buildPicker();
   renderChildSel();
@@ -2272,7 +2475,10 @@ async function init() {
     if (!DB.children.length) addSample();
     showToast('오프라인 모드 — 로컬 데이터 사용');
   }
-  setTimeout(() => onDateChange(today), 100);
+  migrateLegacyStoData();
+  renderTodayKids();
+  const restored = await restoreUIState();
+  if (!restored) setTimeout(() => onDateChange(today), 100);
 }
 
 function addSample() {
@@ -2380,6 +2586,65 @@ function buildVbmappPicker() {
   }).join('');
 }
 
+// ── 과제 검색 (모든 커리큘럼) ──
+function _allProgList() {
+  const out = [];
+  Object.entries(LEVEL_CURRICULA).forEach(([src, cu]) => cu.list.forEach(p => out.push({ c:p.c, n:p.n, src, label:cu.label })));
+  VBMAPP_FLAT.forEach(p => out.push({ c:p.c, n:p.n, src:'vbmapp', label:'VB-MAPP' }));
+  (DB.customPrograms||[]).forEach(p => out.push({ c:p.c, n:p.n, src:'custom', label:'개별' }));
+  return out;
+}
+function renderProgSearch(q) {
+  const box = document.getElementById('progSearchResults');
+  const tabs = document.querySelector('#picker .picker-tabs');
+  const panes = ['pickerPeak','pickerPeq','pickerPtr','pickerVbmapp','pickerCustom'].map(id => document.getElementById(id));
+  q = (q || '').trim().toLowerCase();
+  if (!q) {
+    box.classList.add('hidden'); tabs.classList.remove('hidden');
+    const on = document.querySelector('#picker .picker-tab.on');
+    if (on) on.click();
+    return;
+  }
+  tabs.classList.add('hidden'); panes.forEach(el => el && el.classList.add('hidden'));
+  const words = q.split(/\s+/);
+  const hits = _allProgList().filter(p => { const s = (p.c + ' ' + p.n + ' ' + p.label).toLowerCase(); return words.every(w => s.includes(w)); }).slice(0, 60);
+  box.classList.remove('hidden');
+  box.innerHTML = hits.length
+    ? '<div class="search-hits">' + hits.map(p => {
+        const on = S.board[p.c] ? ' on' : '';
+        return '<button class="search-hit' + on + '" data-sc="' + p.c.replace(/"/g,'&quot;') + '" data-ss="' + p.src + '" data-sn="' + p.n.replace(/"/g,'&quot;') + '">'
+          + '<span class="sh-code">' + p.c + '</span><span class="sh-name">' + p.n + '</span><span class="sh-src">' + p.label + '</span></button>';
+      }).join('') + '</div>'
+    : '<div style="font-size:12px;color:var(--text3);padding:8px">찾는 과제가 없어요</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.search-hit'); if (!b) return;
+  toggleProg(b.dataset.sc, b.dataset.sn, b.dataset.ss);
+  b.classList.toggle('on', !!S.board[b.dataset.sc]);
+});
+
+// ── 오늘 수업 아동 바로가기 ──
+function renderTodayKids() {
+  const box = document.getElementById('todayKids'); if (!box) return;
+  const ds = document.getElementById('sDate')?.value || _localYMD(new Date());
+  const [y, mo, d] = ds.split('-').map(Number);
+  const dow = ['일','월','화','수','목','금','토'][new Date(y, mo - 1, d).getDay()];
+  const kids = DB.children.map(k => {
+    const sc = (k.schedule || []).find(s => s.day === dow);
+    const legacy = !sc && (k.scheduleDays || []).includes(dow);
+    return (sc || legacy) ? { k, time: sc?.time || k.scheduleTime || '' } : null;
+  }).filter(Boolean).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+  if (!kids.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<span class="tk-lbl">' + (ds === _localYMD(new Date()) ? '오늘' : ds.slice(5).replace('-', '/')) + ' (' + dow + ') 수업</span>'
+    + kids.map(x => '<button class="tk-btn' + (S.child && S.child.id === x.k.id ? ' on' : '') + '" onclick="quickChild(\'' + x.k.id + '\')">'
+      + (x.time ? '<b>' + x.time + '</b> ' : '') + x.k.name + '</button>').join('');
+}
+function quickChild(id) {
+  if (S.child && S.child.id === id) return;
+  const sel = document.getElementById('childSel'); if (sel) sel.value = id;
+  onChild(id);
+}
+
 function togglePicker() {
   S.pickerOpen = !S.pickerOpen;
   document.getElementById('picker').classList.toggle('hidden', !S.pickerOpen);
@@ -2425,11 +2690,11 @@ function toggleProg(code, name, source) {
         ...archivedStoEntry.stos.map(function(s, si) {
           return {
             name: s.name,
-            trials: [...(s.trials||Array(10).fill(null))],
-            blocks: (s.blocks||[]).map(function(b){return [...b];}),
-            memo: s.memo||'',
-            taskMemo: s.taskMemo||'',
-            status: stoStatusMap.hasOwnProperty(code+'_'+si) ? stoStatusMap[code+'_'+si] : (s.status || 'active')
+            trials: Array(10).fill(null),   // 오늘 회기는 빈 칸에서 시작 (예전 기록은 히스토리에 그대로 있음)
+            blocks: [],
+            memo: '',
+            taskMemo: '',
+            status: getStoStatus(code, s.name) || 'active'
           };
         }),
         // 마스터에만 있는 신규 STO
@@ -2438,7 +2703,7 @@ function toggleProg(code, name, source) {
           return {
             name: sn, trials: Array(10).fill(null), blocks: [],
             memo: '', taskMemo: '',
-            status: stoStatusMap[code+'_'+ri] || 'active'
+            status: getStoStatus(code, sn) || 'active'
           };
         })
       ];
@@ -2447,11 +2712,12 @@ function toggleProg(code, name, source) {
         return {
           name: sn, trials: Array(10).fill(null), blocks: [],
           memo: '', taskMemo: '',
-          status: stoStatusMap[code+'_'+si] || 'active'
+          status: getStoStatus(code, sn) || 'active'
         };
       });
     }
 
+    finalStos = insertSplitChildren(code, finalStos);
     S.board[code] = { code, name, source, stos: finalStos, currentSto:0, memo:'' };
     chip?.classList.add('on');
     if (!S.current) S.current = code;
@@ -2663,6 +2929,45 @@ function selectProgFromMatrix(code) {
   if (tab) tab.scrollIntoView({block:'nearest',inline:'center'});
 }
 
+// ── 빈 보드: 지난 회기 과제로 바로 시작 ──
+function _lastSessionBefore(dateStr) {
+  if (!S.child) return null;
+  return Object.values(DB.sessionArchive || {}).flat()
+    .filter(s => s.childId === S.child.id && s.date < dateStr && (s.programs || []).length)
+    .sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+}
+function emptyBoardHTML() {
+  const last = S.child ? _lastSessionBefore(document.getElementById('sDate')?.value || '') : null;
+  const btn = last
+    ? `<button class="btn btn-primary" style="font-size:14px;padding:10px 18px;margin:6px 0 10px" onclick="startFromLastSession()">↻ 지난 회기(${last.date.slice(5).replace('-','/')}) 과제로 시작 · ${last.programs.length}개</button><br>`
+    : '';
+  return `<div class="empty-board" style="margin-bottom:10px"><div class="ei">🎯</div>${btn}<p>${S.child ? '또는 "+ 프로그램 추가"로 직접 고르세요' : '왼쪽에서 아동을 먼저 선택해주세요'}</p></div>`;
+}
+function startFromLastSession() {
+  const last = _lastSessionBefore(document.getElementById('sDate')?.value || '');
+  if (!last) return;
+  S.board = {};
+  (last.programs || []).forEach(p => {
+    S.board[p.code] = {
+      code: p.code, name: p.name, source: p.source || 'custom',
+      stos: (p.stos || []).map(s => ({ name: s.name || s, trials: Array(10).fill(null), blocks: [], memo: '', taskMemo: '', status: 'active' })),
+      currentSto: 0, memo: ''
+    };
+    document.getElementById('ch-' + p.code)?.classList.add('on');
+  });
+  S.tabOrder = (last.tabOrder || []).filter(c => S.board[c]);
+  applyStoStatuses();
+  // 첫 과제·첫 진행 중 STO 선택
+  const order = S.tabOrder.length ? S.tabOrder : Object.keys(S.board);
+  S.current = order[0] || null;
+  Object.values(S.board).forEach(p => { const i = p.stos.findIndex(s => s.status === 'active'); p.currentSto = i >= 0 ? i : 0; });
+  S.editingSessionId = null;
+  renderTabs(); renderRecPanel();
+  if (typeof isGridView !== 'undefined' && isGridView) renderFlowColumns();
+  autoSave();
+  showToast(last.date + ' 과제 ' + last.programs.length + '개로 시작했어요', 'ok');
+}
+
 function renderTabs() {
   applyStoStatuses();
   const area = document.getElementById('tabArea');
@@ -2687,12 +2992,12 @@ function renderTabs() {
   }
 
   if (!entries.length) {
-    area.innerHTML = `<div class="empty-board" style="margin-bottom:10px"><div class="ei">🎯</div><p>"프로그램 추가"를 눌러 선택해주세요</p></div>`;
+    area.innerHTML = emptyBoardHTML();
     return;
   }
 
   const tabs = entries.map((p,idx) => {
-    const allTrials = p.stos.flatMap(s=>[...s.trials,...(s.blocks||[]).flat()]);
+    const allTrials = p.stos.flatMap(s=>[...s.trials,...(s.blocks||[]).flat()]).filter(Boolean);
     const pct = allTrials.length ? Math.round(allTrials.filter(t=>t==='+').length/allTrials.length*100) : null;
     const mastery = pct!==null && pct>=80;
 
@@ -2759,7 +3064,7 @@ function removeTabByCode(code) {
     DB.archivedProgs[childId].push({
       code: p.code, name: p.name, source: p.source,
       stos: p.stos.map(function(s){return Object.assign({},s,{trials:[...s.trials],blocks:(s.blocks||[]).map(function(b){return [...b];})});}),
-      archivedAt: new Date().toISOString().split('T')[0],
+      archivedAt: _localYMD(new Date()),
       sessionDate: document.getElementById('sDate')?.value || ''
     });
     save(); saveAppDataToCloud();
@@ -2869,16 +3174,29 @@ function selectProg(code) {
   S.current = code;
   renderTabs();
   renderRecPanel();
+  saveUIState();
 }
 
-function addAdHocProgram() {
-  const code = prompt('임시 코드 입력 (예: AD-1)');
-  if (!code?.trim()) return;
-  const name = prompt('과제명 입력');
-  if (!name?.trim()) return;
-  const stoInput = prompt('STO 입력 (여러 개는 줄바꿈으로 구분)') || '기본 STO';
-  const stos = stoInput.split('\n').map(s=>s.trim()).filter(Boolean);
-  const tmpCode = code.trim();
+function addAdHocProgram(ev) {
+  if (!S.child) { showToast('아동을 먼저 선택해주세요','err'); return; }
+  let n = 1; while (S.board['AD-' + n]) n++;
+  openPopover(ev && ev.currentTarget, `
+    <div class="form-pop-title">⚡ 즉석 과제 (오늘만)</div>
+    <label>과제명</label><input type="text" id="ah-name" placeholder="예: 신발 정리하기">
+    <label>STO <span>(여러 개면 줄바꿈)</span></label><textarea id="ah-stos" rows="3" placeholder="예: 신발을 신발장에 넣을 수 있다"></textarea>
+    <label>코드 <span>(비워두면 AD-${n})</span></label><input type="text" id="ah-code" placeholder="AD-${n}">`,
+    m => {
+      const name = m.querySelector('#ah-name').value.trim();
+      if (!name) { showToast('과제명을 입력해주세요','err'); return false; }
+      const code = m.querySelector('#ah-code').value.trim() || ('AD-' + n);
+      if (S.board[code]) { showToast(code + ' 코드가 이미 있어요','err'); return false; }
+      const stos = (m.querySelector('#ah-stos').value || '기본 STO').split('\n').map(s=>s.trim()).filter(Boolean);
+      _createAdHoc(code, name, stos.length ? stos : ['기본 STO']);
+    });
+}
+function _createAdHoc(code, nameStr, stos) {
+  const name = { trim: () => nameStr };
+  const tmpCode = code;
   S.board[tmpCode] = {
     code: tmpCode, name: name.trim(), source: 'adhoc',
     stos: stos.map(s=>({ name:s, trials:Array(10).fill(null), blocks:[], memo:'', taskMemo:'' })),
@@ -2895,7 +3213,7 @@ function markMastered(code) {
   const p = S.board[code]; if (!p) return;
   const childId = S.child.id;
   if (!DB.masteredProgs[childId]) DB.masteredProgs[childId] = [];
-  const masteredAt = new Date().toISOString().split('T')[0];
+  const masteredAt = _localYMD(new Date());
 
   // STO 단위 선택
   const stoChoices = (p.stos||[]).map(function(s, si) {
@@ -3287,19 +3605,19 @@ function renderRecPanel() {
     const st = [...sto.trials,...sto.blocks.flat()].filter(t=>t);
     const sp = st.length ? Math.round(st.filter(t=>t==='+').length/st.length*100) : null;
     const sc = sp===null?'var(--text3)':sp>=80?'var(--green)':sp>=50?'var(--accent)':'var(--red)';
-    const stoOpacity = (sto.status==='mastered'||sto.status==='paused') ? '0.4' : '1';
-    const stoStatusIcon = sto.status==='mastered'?'🏆':sto.status==='paused'?'⏸':'';
-    return `<div class="sto-row" id="sto-row-${p.code}-${i}" style="opacity:${stoOpacity}">
+    const stoOpacity = (sto.status==='mastered'||sto.status==='paused'||sto.status==='split') ? '0.4' : '1';
+    const stoStatusIcon = sto.status==='mastered'?'🏆':sto.status==='paused'?'⏸':sto.status==='split'?'✂️':'';
+    const isChild = !!parentOf(p.code, sto.name);
+    return `<div class="sto-row" id="sto-row-${p.code}-${i}">
       <span style="font-size:10px;color:var(--text3);font-family:var(--mono);min-width:16px;cursor:pointer"
-        onclick="selectSTO('${p.code}',${i})">${i+1}</span>
-      <span class="sto-name${i===curStoIdx?' active-sto':''}" style="cursor:pointer"
-        onclick="selectSTO('${p.code}',${i})" id="sto-label-${p.code}-${i}">${stoStatusIcon}${sto.name}</span>
+        onclick="selectSTO('${p.code}',${i})">${isChild?'<span style="color:var(--accent);padding-left:6px">└</span>':(i+1)}</span>
+      <span class="sto-name${i===curStoIdx?' active-sto':''}" style="cursor:pointer;opacity:${stoOpacity}"
+        onclick="selectSTO('${p.code}',${i})" id="sto-label-${p.code}-${i}">${stoStatusIcon}${sto.name}${getStoMemo(p.code, sto.name).trim()?' <span title="신경 쓸 부분 메모 있음" style="font-size:10px">📌</span>':''}</span>
       <span style="font-family:var(--mono);font-size:11px;color:${sc};font-weight:600;min-width:32px">${sp!==null?sp+'%':st.length+'/10'}</span>
       <button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:1px 4px"
         onclick="sessionEditSTO('${p.code}',${i})" title="STO 이름 수정">✏</button>
-      <button style="background:none;border:none;color:${sto.status==='mastered'?'var(--green)':sto.status==='paused'?'var(--amber)':'var(--text3)'};cursor:pointer;font-size:11px;padding:1px 4px"
-        onclick="toggleStoStatus('${p.code}',${i})" title="상태: ${sto.status||'active'}">
-        ${sto.status==='mastered'?'🏆':sto.status==='paused'?'⏸':'⭕'}</button>
+      <button class="st-pill st-${sto.status||'active'}" onclick="openStatusMenu(event,'${p.code}',${i})" title="상태 바꾸기">
+        ${sto.status==='mastered'?'🏆 완수':sto.status==='paused'?'⏸ 보류':sto.status==='split'?'✂️ 쪼갬':'진행 중'} ▾</button>
       <button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:1px 4px"
         onclick="sessionDeleteSTO('${p.code}',${i})" title="STO 삭제">×</button>
     </div>`;
@@ -3364,7 +3682,6 @@ function renderRecPanel() {
       <span class="rec-code">${p.code}</span>
       <span class="rec-name" id="rec-lto-name-${p.code}">${p.name}</span>
       <button onclick="editSessionLTOName('${p.code}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0 3px" title="이름 수정">✏</button>
-      <button onclick="markMastered('${p.code}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0 3px" title="완수 과제로 저장">🏆</button>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <span style="font-size:10px;color:var(--text3)">전체</span>
@@ -3376,7 +3693,7 @@ function renderRecPanel() {
     <div class="sto-list">${stoList}</div>
 
     <!-- 현재 STO 기록 -->
-    <div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;margin-bottom:10px">
+    <div class="cur-sto-box" style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;scroll-margin-top:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <div style="font-size:11px;color:var(--text3)">STO ${curStoIdx+1}. <span style="color:var(--text2)">${curSto.name}</span></div>
         <div style="display:flex;align-items:center;gap:6px">
@@ -3385,18 +3702,17 @@ function renderRecPanel() {
         </div>
       </div>
 
-      <!-- 오류 수정 및 SD 관련 메모 -->
-      <div style="font-size:10px;color:var(--text3);margin-bottom:3px">📌 SD / 오류수정 메모 (이 STO에만 저장됨)</div>
-      <textarea class="task-memo" rows="2"
-        placeholder="SD 조건, 오류수정 방법, 촉구 유형 등..."
-        onchange="saveTaskMemo('${p.code}',${curStoIdx},this.value)"
-      >${curSto.taskMemo||''}</textarea>
+      <!-- 신경 쓸 부분 (아동별·STO별로 계속 유지) -->
+      ${stoMemoBox(p.code, curSto.name)}
+      ${phaseNote(p.code, curSto.name)}
+      ${buildStoTrend(p.code, curSto.name)}
 
       <!-- + P - 버튼 -->
       <div class="score-btns">
         <button class="sc sc-plus" onclick="inputScore('+')">+<span>정반응</span></button>
         <button class="sc sc-p" onclick="inputScore('P')">P<span>촉구반응</span></button>
         <button class="sc sc-minus" onclick="inputScore('-')">−<span>오반응</span></button>
+        <button class="sc sc-undo" onclick="undoLast()" title="마지막 입력 취소">↩<span>취소</span></button>
       </div>
 
       <!-- 메인 10칸 -->
@@ -3411,21 +3727,42 @@ function renderRecPanel() {
       <!-- 조작 버튼 -->
       <div class="rec-sum">
         <span>${[...curSto.trials,...(curSto.blocks||[]).flat()].filter(t=>t).length}회 기록</span>
-        <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:10px;color:var(--green);border-color:rgba(52,212,138,.4)" onclick="markMastered('${p.code}','${p.name.replace(/'/g,"\\'")}')" title="완수 과제로 저장">✓ 완수</button>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto;padding:2px 8px;font-size:10px" onclick="undoLast()" title="마지막 입력 취소">↩ 실행취소</button>
+
+      <span style="margin-left:auto"></span>
         <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:10px" onclick="clearCur()">초기화</button>
       </div>
     </div>
 
-    <!-- ═ 참고 패널 ═ -->
-    ${buildStoRefPanel(p.code, curStoIdx)}
-
-    <div style="font-size:10px;color:var(--text3);margin-bottom:3px">💬 강화제 / STO 메모</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:3px">💬 오늘 회기 메모 (이 날짜 기록에만 저장)</div>
     <input type="text" id="rec-memo" class="memo-input"
-      placeholder="강화제, 반응 특이사항 (이 STO에만 저장됨)..."
+      placeholder="오늘 강화제, 반응 특이사항..."
       value="${curSto.memo||''}"
       onchange="saveMemoInline('${p.code}',${curStoIdx},this.value)">
   </div>`;
+  growStickies(wrap);
+}
+
+// 최근 3회 추이 (STO 이름 기준)
+function buildStoTrend(code, name) {
+  if (!S.child) return '';
+  const today = document.getElementById('sDate')?.value || '';
+  const sess = Object.values(DB.sessionArchive || {}).flat()
+    .filter(s => s.childId === S.child.id && s.date !== today)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const pts = [];
+  for (const s of sess) {
+    if (pts.length >= 3) break;
+    const pr = (s.programs || []).find(x => x.code === code);
+    const st = pr && (pr.stos || []).find(x => x.name === name);
+    if (!st) continue;
+    const t = [...(st.trials || []), ...(st.blocks || []).flat()].filter(Boolean);
+    if (t.length) pts.unshift({ d: s.date.slice(5), p: Math.round(t.filter(x => x === '+').length / t.length * 100) });
+  }
+  if (!pts.length) return '';
+  return '<div class="sto-trend-line">지난 회기: ' + pts.map(x => {
+    const col = x.p >= 80 ? 'var(--green)' : x.p >= 50 ? 'var(--accent)' : 'var(--red)';
+    return '<span style="color:' + col + ';font-weight:600">' + x.p + '%</span><span style="color:var(--text3);font-size:9px"> ' + x.d + '</span>';
+  }).join(' → ') + '</div>';
 }
 
 // ════ STO 참고 패널 ════
@@ -3510,12 +3847,14 @@ function bindStoEditBtns() {
 
 // ════ STO 선택 ════
 function selectSTO(code, idx) {
+  setTimeout(saveUIState, 0);
   if (S.board[code]) {
     // 현재 STO 메모 먼저 저장 후 전환
     saveMemo();
     S.board[code].currentSto = idx;
     renderRecPanel();
   }
+  setTimeout(() => document.querySelector('#recWrap .cur-sto-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
 }
 
 // ════ 세션 내 STO 편집 (원본 마스터 데이터 변경 없음 — 이 아동의 보드에만 적용) ════
@@ -3533,12 +3872,223 @@ function sessionEditSTO(code, idx) {
   document.getElementById(`sto-edit-${code}-${idx}`)?.focus();
 }
 
+// ════ 조건 변경 · STO 쪼개기 ════
+const PHASE_KINDS = ['촉구 유형','촉구 단계(용암)','선택지 수','강화 스케줄','자료·자극','지시(SD) 방식','장소·사람','기타'];
+function _cidMap(store) { if (!S.child) return {}; if (!DB[store]) DB[store] = {}; if (!DB[store][S.child.id]) DB[store][S.child.id] = {}; return DB[store][S.child.id]; }
+function getPhases(code, name) {
+  const m = (S.child && (DB.stoPhases||{})[S.child.id]) || {};
+  return Object.entries(m).filter(([k, v]) => v && !v.deleted && v.code === code && v.name === name)
+    .map(([k, v]) => Object.assign({ key: k }, v)).sort((a, b) => a.date.localeCompare(b.date));
+}
+function addPhase(code, name, date, kind, text) {
+  const m = _cidMap('stoPhases');
+  const id = Date.now().toString(36);
+  m[_stoKey(code, name) + '::' + id] = { code, name, date, kind, text, t: Date.now() };
+  save(); saveAppDataToCloud();
+}
+function deletePhase(key) {
+  const m = _cidMap('stoPhases');
+  if (m[key] && confirm('이 조건 변경 기록을 지울까요?')) { m[key] = Object.assign({}, m[key], { deleted: true, t: Date.now() }); save(); saveAppDataToCloud(); renderDet(); }
+}
+function getSplit(code, parent) { const e = ((DB.stoSplits||{})[S.child?.id] || {})[_stoKey(code, parent)]; return (e && !e.deleted && (e.children||[]).length) ? e : null; }
+function parentOf(code, name) {
+  const m = (S.child && (DB.stoSplits||{})[S.child.id]) || {};
+  const e = Object.values(m).find(v => v && !v.deleted && v.code === code && (v.children||[]).includes(name));
+  return e ? e.parent : null;
+}
+function familyOf(code, name) {   // 자신 + 쪼갠 하위 단계(여러 단계까지)
+  const out = [name]; const sp = getSplit(code, name);
+  if (sp) sp.children.forEach(ch => familyOf(code, ch).forEach(x => { if (!out.includes(x)) out.push(x); }));
+  return out;
+}
+// 보드 STO 목록에 쪼갠 단계를 원래 STO 바로 아래에 끼워 넣기
+function insertSplitChildren(code, stos) {
+  if (!S.child) return stos;
+  const out = [];
+  const names = new Set(stos.map(s => s.name));
+  const add = (s) => {
+    out.push(s);
+    const sp = getSplit(code, s.name);
+    if (sp) sp.children.forEach(ch => {
+      if (out.some(x => x.name === ch)) return;
+      const ex = stos.find(x => x.name === ch);
+      add(ex || { name: ch, trials: Array(10).fill(null), blocks: [], memo: '', taskMemo: '', status: getStoStatus(code, ch) || 'active' });
+    });
+  };
+  stos.forEach(s => { if (!out.some(x => x.name === s.name) && !(parentOf(code, s.name) && names.has(parentOf(code, s.name)))) add(s); });
+  stos.forEach(s => { if (!out.some(x => x.name === s.name)) out.push(s); });
+  return out;
+}
+function openPhaseForm(code, idx, anchor) {
+  const sto = S.board[code]?.stos[idx]; if (!sto) return;
+  const today = document.getElementById('sDate')?.value || _localYMD(new Date());
+  openPopover(anchor, `
+    <div class="form-pop-title">🔀 조건 변경 기록</div>
+    <div style="font-size:11px;color:var(--text3)">${sto.name}</div>
+    <label>무엇을 바꿨나요?</label>
+    <div class="kind-chips">${PHASE_KINDS.map((k,i)=>`<button type="button" class="kind-chip${i===0?' on':''}" data-kind="${k}">${k}</button>`).join('')}</div>
+    <label>어떻게 바꿨나요?</label><input type="text" id="ph-text" placeholder="예: 신체 촉구 → 몸짓 촉구">
+    <label>언제부터</label><input type="date" id="ph-date" value="${today}">`,
+    m => {
+      const kind = m.querySelector('.kind-chip.on')?.dataset.kind || '기타';
+      const text = m.querySelector('#ph-text').value.trim();
+      const date = m.querySelector('#ph-date').value || today;
+      addPhase(code, sto.name, date, kind, text);
+      renderRecPanel();
+      showToast('🔀 조건 변경 기록됨 · 진행 그래프에 표시돼요', 'ok');
+    });
+  document.getElementById('formPop')?.addEventListener('click', e => {
+    const k = e.target.closest('.kind-chip'); if (!k) return;
+    document.querySelectorAll('#formPop .kind-chip').forEach(x => x.classList.toggle('on', x === k));
+  });
+}
+function openSplitForm(code, idx, anchor) {
+  const p = S.board[code]; const sto = p?.stos[idx]; if (!sto) return;
+  const ex = getSplit(code, sto.name);
+  openPopover(anchor, `
+    <div class="form-pop-title">✂️ 작은 단계로 쪼개기</div>
+    <div style="font-size:11px;color:var(--text3)">${sto.name}</div>
+    <label>하위 단계 <span>(한 줄에 하나씩, 쉬운 단계부터)</span></label>
+    <textarea id="sp-list" rows="4" placeholder="예:
+2가지 색 중 고르기
+3가지 색 중 고르기">${ex ? ex.children.join('\n') : ''}</textarea>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px">원래 STO는 "쪼갬"으로 바뀌고, 하위 단계를 모두 완수하면 다시 알려드려요</div>`,
+    m => {
+      const kids = m.querySelector('#sp-list').value.split('\n').map(s => s.trim()).filter(Boolean)
+        .filter((v, i, a) => a.indexOf(v) === i && v !== sto.name);
+      if (!kids.length) { showToast('하위 단계를 한 줄 이상 적어주세요', 'err'); return false; }
+      doSplit(code, idx, kids);
+    });
+}
+function doSplit(code, idx, kids) {
+  const p = S.board[code]; const sto = p.stos[idx];
+  const today = document.getElementById('sDate')?.value || _localYMD(new Date());
+  const ex = getSplit(code, sto.name);
+  _cidMap('stoSplits')[_stoKey(code, sto.name)] = { code, parent: sto.name, children: kids, date: ex ? ex.date : today, t: Date.now() };
+  if (!ex) addPhase(code, sto.name, today, '단계 쪼갬', kids.length + '단계로 나눔');
+  setStoStatus(code, sto.name, 'split');
+  sto.status = 'split';
+  p.stos = insertSplitChildren(code, p.stos);
+  p.currentSto = p.stos.findIndex(s => s.name === kids[0]);
+  save(); saveAppDataToCloud(); autoSave();
+  renderTabs(); renderRecPanel();
+  if (typeof isGridView !== 'undefined' && isGridView) renderFlowColumns();
+  showToast('✂️ ' + kids.length + '단계로 쪼갰어요', 'ok');
+}
+// 하위 단계를 완수하면: 모두 끝났는지 확인 → 원래 STO로 복귀 안내
+function _checkSplitDone(code, name) {
+  const par = parentOf(code, name); if (!par) return;
+  const sp = getSplit(code, par); if (!sp) return;
+  const allDone = sp.children.every(ch => getStoStatus(code, ch) === 'mastered');
+  if (allDone && confirm('하위 단계를 모두 완수했어요! 원래 STO "' + par + '"을(를) 다시 진행할까요?')) {
+    const p = S.board[code]; const i = p.stos.findIndex(s => s.name === par);
+    if (i >= 0) { setStoStatusFor(code, i, 'active'); p.currentSto = i; renderRecPanel(); }
+  }
+}
+// 기록 화면에 최근 조건 변경 한 줄 표시
+function phaseNote(code, name) {
+  const ph = getPhases(code, name); if (!ph.length) return '';
+  const l = ph[ph.length - 1];
+  return '<div class="phase-note">🔀 ' + l.date.slice(5).replace('-','/') + ' 부터 · <b>' + l.kind + '</b>' + (l.text ? ' ' + l.text : '') + (ph.length > 1 ? ' <span>(총 ' + ph.length + '번 변경)</span>' : '') + '</div>';
+}
+
+// ── 그 자리 입력창 (브라우저 팝업 대신) ──
+function openPopover(anchor, html, onOk) {
+  closePopover();
+  const m = document.createElement('div');
+  m.id = 'formPop'; m.className = 'form-pop';
+  m.innerHTML = html + '<div class="form-pop-btns"><button class="btn btn-ghost btn-sm" data-pop-cancel>취소</button><button class="btn btn-primary btn-sm" data-pop-ok>확인</button></div>';
+  document.body.appendChild(m);
+  const r = anchor ? anchor.getBoundingClientRect() : { bottom: 80, left: 80 };
+  m.style.top = Math.max(8, Math.min(r.bottom + 6, window.innerHeight - m.offsetHeight - 8)) + 'px';
+  m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
+  setTimeout(() => m.querySelector('input,textarea')?.focus(), 30);
+  m.addEventListener('click', e => {
+    if (e.target.closest('[data-pop-cancel]')) closePopover();
+    else if (e.target.closest('[data-pop-ok]')) { if (onOk(m) !== false) closePopover(); }
+  });
+  m.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); m.querySelector('[data-pop-ok]').click(); }
+    if (e.key === 'Escape') closePopover();
+  });
+}
+function closePopover() { document.getElementById('formPop')?.remove(); }
+
+// ── STO 상태 메뉴 (진행 중 / 완수 / 보류) ──
+function openStatusMenu(ev, code, idx) {
+  ev.stopPropagation();
+  closeStatusMenu();
+  const p = S.board[code]; if (!p || !p.stos[idx]) return;
+  const cur = p.stos[idx].status || 'active';
+  const m = document.createElement('div');
+  m.id = 'statusMenu'; m.className = 'status-menu';
+  m.innerHTML = [['active','진행 중','계속 가르치는 중'],['mastered','🏆 완수','완수 기록에 저장'],['paused','⏸ 보류','당분간 쉬기']]
+    .map(([v,l,d]) => '<button class="' + (v===cur?'on':'') + '" data-st="' + v + '"><b>' + l + '</b><span>' + d + '</span></button>').join('')
+    + '<div class="sm-sep"></div>'
+    + '<button data-act="phase"><b>🔀 조건 변경 기록</b><span>촉구·선택지 수 등을 바꿨을 때</span></button>'
+    + '<button data-act="split"><b>✂️ 작은 단계로 쪼개기</b><span>' + (cur==='split' ? '하위 단계 고치기' : '진전이 없을 때 나눠서 진행') + '</span></button>';
+  document.body.appendChild(m);
+  const anchor = ev.currentTarget;
+  const r = anchor.getBoundingClientRect();
+  m.style.top = Math.min(r.bottom + 4, window.innerHeight - m.offsetHeight - 8) + 'px';
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8)) + 'px';
+  m.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if (a) { e.stopPropagation(); closeStatusMenu(); setTimeout(() => (a.dataset.act === 'phase' ? openPhaseForm : openSplitForm)(code, idx, anchor), 0); return; }
+    const b = e.target.closest('[data-st]'); if (!b) return;
+    closeStatusMenu(); setStoStatusFor(code, idx, b.dataset.st);
+  });
+  setTimeout(() => document.addEventListener('click', closeStatusMenu, { once: true }), 0);
+}
+function closeStatusMenu() { document.getElementById('statusMenu')?.remove(); }
+
+// 완수 기록 남기기 (오늘 기록이 없으면 가장 최근 회기 기록으로 정반응률 계산)
+function _recordStoMastered(code, sto) {
+  if (!S.child) return;
+  const cid = S.child.id, p = S.board[code];
+  if (!DB.masteredProgs[cid]) DB.masteredProgs[cid] = [];
+  let t = [...(sto.trials||[]), ...(sto.blocks||[]).flat()].filter(Boolean);
+  if (!t.length) {
+    const today = document.getElementById('sDate')?.value || '';
+    const sess = Object.values(DB.sessionArchive||{}).flat().filter(s => s.childId===cid && s.date!==today).sort((a,b)=>b.date.localeCompare(a.date));
+    for (const s of sess) {
+      const st = ((s.programs||[]).find(x=>x.code===code)?.stos||[]).find(x=>x.name===sto.name);
+      const tt = st ? [...(st.trials||[]), ...(st.blocks||[]).flat()].filter(Boolean) : [];
+      if (tt.length) { t = tt; break; }
+    }
+  }
+  const pct = t.length ? Math.round(t.filter(x=>x==='+').length/t.length*100) : null;
+  const entry = { ltoCode:code, ltoName:p?p.name:code, stoName:sto.name, pct, cnt:t.length,
+    masteredAt:_localYMD(new Date()), note:'', source:p?p.source:'' };
+  const ex = DB.masteredProgs[cid].find(m => m.ltoCode===code && m.stoName===sto.name);
+  if (ex) Object.assign(ex, entry); else DB.masteredProgs[cid].push(entry);
+}
+// 실수로 완수를 눌렀다가 되돌리면 오늘 남긴 완수 기록만 지움 (예전 기록은 보존)
+function _unrecordStoMastered(code, sto) {
+  if (!S.child) return;
+  const cid = S.child.id, today = _localYMD(new Date());
+  DB.masteredProgs[cid] = (DB.masteredProgs[cid]||[]).filter(m => !(m.ltoCode===code && m.stoName===sto.name && m.masteredAt===today));
+}
+function setStoStatusFor(code, idx, status) {
+  const p = S.board[code]; if (!p) return;
+  const sto = p.stos[idx]; if (!sto) return;
+  const prev = sto.status || 'active';
+  if (prev === status) return;
+  sto.status = status;
+  if (status === 'mastered') _recordStoMastered(code, sto);
+  else if (prev === 'mastered') _unrecordStoMastered(code, sto);
+  _afterStatusChange(code, idx, sto);
+  if (status === 'mastered') setTimeout(() => _checkSplitDone(code, sto.name), 50);
+}
+
 function toggleStoStatus(code, idx) {
   const p = S.board[code]; if (!p) return;
   const sto = p.stos[idx]; if (!sto) return;
   const cycle = ['active','mastered','paused'];
-  const cur = sto.status||'active';
-  sto.status = cycle[(cycle.indexOf(cur)+1)%cycle.length];
+  setStoStatusFor(code, idx, cycle[(cycle.indexOf(sto.status||'active')+1)%cycle.length]);
+}
+
+function _afterStatusChange(code, idx, sto) {
 
   // 아동별 영구 저장 (다음 세션에도 유지)
   if (S.child) {
@@ -3548,8 +4098,8 @@ function toggleStoStatus(code, idx) {
     saveAppDataToCloud();
   }
 
-  const labels = {active:'진행 중', mastered:'완수 🏆', paused:'보류 ⏸'};
-  showToast(sto.name+' → '+labels[sto.status]);
+  const labels = {active:'진행 중', mastered:'완수 🏆 (완수 과제에 저장됨)', paused:'보류 ⏸'};
+  showToast(sto.name+' → '+labels[sto.status], 'ok');
   // autoSave도 호출해서 세션 데이터에도 status 반영
   const dateStr = document.getElementById('sDate')?.value;
   if (dateStr && S.child && S.editingSessionId) {
@@ -3557,11 +4107,13 @@ function toggleStoStatus(code, idx) {
     const sess = arr.find(s=>s.id===S.editingSessionId);
     if (sess) {
       const prog = sess.programs?.find(pr=>pr.code===code);
-      if (prog?.stos?.[idx]) prog.stos[idx].status = sto.status;
+      const ps = prog?.stos?.find(x => x.name === sto.name);
+      if (ps) ps.status = sto.status;
       save();
     }
   }
   renderTabs(); renderRecPanel();
+  if (typeof isGridView !== 'undefined' && isGridView) renderFlowColumns();
 }
 
 function sessionSaveEditSTO(code, idx, val) {
@@ -3569,7 +4121,9 @@ function sessionSaveEditSTO(code, idx, val) {
   const p = S.board[code]; if (!p) return;
   const trimmed = val.trim();
   if (trimmed && p.stos[idx]) {
+    const oldName = p.stos[idx].name;
     p.stos[idx].name = trimmed;
+    renameStoKeys(code, oldName, trimmed, false);
     autoSave(); // 세션 자동저장만
   }
   renderRecPanel();
@@ -3589,13 +4143,13 @@ function sessionDeleteSTO(code, stoIdx) {
     let arcEntry = DB.archivedProgs[childId].find(function(a){ return a.code===code && a.type==='sto'; });
     if (!arcEntry) {
       arcEntry = { code:code, name:p.name, type:'sto', source:p.source,
-        archivedAt: new Date().toISOString().split('T')[0],
+        archivedAt: _localYMD(new Date()),
         sessionDate: document.getElementById('sDate')?.value||'', stos:[] };
       DB.archivedProgs[childId].push(arcEntry);
     }
     arcEntry.stos.push(Object.assign({}, sto, {
       trials:[...sto.trials], blocks:(sto.blocks||[]).map(function(b){return [...b];}),
-      archivedAt: new Date().toISOString().split('T')[0]
+      archivedAt: _localYMD(new Date())
     }));
     save(); saveAppDataToCloud();
     showToast(sto.name+' 아카이브로 이동됨');
@@ -3705,6 +4259,8 @@ function undoLast() {
   S.board = snap.board;
   S.current = snap.current;
   renderTabs(); renderRecPanel();
+  if (typeof isGridView !== 'undefined' && isGridView) renderFlowColumns();
+  autoSave();
   showToast('↩ 실행 취소');
 }
 
@@ -3713,18 +4269,31 @@ function clearCur() {
   if (!p) return;
   const sto = p.stos[p.currentSto||0];
   if (!sto) return;
+  if (!confirm(sto.name + ' 오늘 기록을 모두 지울까요? (↩ 취소로 되돌릴 수 있어요)')) return;
+  pushUndo();
   sto.trials = Array(10).fill(null);
   sto.blocks = [];
   renderTabs();
   renderRecPanel();
+  autoSave();
 }
 
 // ════ 날짜 복사 ════
-function copyToDate() {
+function copyToDate(ev) {
   flushAutoSave(); // 지금 날짜 기록 먼저 저장
   if (!Object.keys(S.board).length) { showToast('복사할 프로그램이 없습니다','err'); return; }
-  const newDate = prompt('복사할 날짜를 입력하세요 (예: 2026-04-22)', new Date().toISOString().split('T')[0]);
-  if (!newDate || !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) { showToast('날짜 형식이 잘못됐어요','err'); return; }
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  openPopover(ev && ev.currentTarget, `
+    <div class="form-pop-title">📋 지금 과제 구성을 다른 날로 복사</div>
+    <label>복사할 날짜</label><input type="date" id="ctd-date" value="${_localYMD(d)}">
+    <div style="font-size:11px;color:var(--text3);margin-top:4px">기록 칸은 비우고 과제·STO만 복사해요</div>`,
+    m => {
+      const newDate = m.querySelector('#ctd-date').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) { showToast('날짜를 골라주세요','err'); return false; }
+      _copyBoardToDate(newDate);
+    });
+}
+function _copyBoardToDate(newDate) {
 
   // 현재 보드 프로그램 구성만 복사 (기록 데이터 제외)
   const copiedBoard = {};
@@ -3752,6 +4321,7 @@ function copyToDate() {
 // 날짜 변경 시 해당 날짜 아카이브 힌트 표시
 async function onDateChange(dateStr) {
   document.getElementById('archivePanel')?.classList.add('hidden');
+  renderTodayKids();
 
   // 온라인이면 클라우드에서 해당 날짜 세션 불러오기
   if (IS_ONLINE && S.child) {
@@ -3792,7 +4362,7 @@ async function deleteSessionRecord(sessId, dateStr) {
   if (S.editingSessionId===sessId) {
     S.board={}; S.current=null; S.editingSessionId=null; S.tabOrder=[];
     const saveBtn=document.querySelector('[onclick="saveSess()"]');
-    if(saveBtn){saveBtn.textContent='💾 저장';saveBtn.style.background='';}
+    if(saveBtn){saveBtn.textContent='💾 지금 저장';saveBtn.style.background='';}
     renderTabs(); renderRecPanel();
   }
   onDateChange(dateStr);
@@ -3887,21 +4457,19 @@ function loadSessionFromArchive(sessId, dateStr) {
   // 세션 총평 복원
   S.sessionNote = sess.note || '';
   const noteEl = document.getElementById('sessionNote');
-  if (noteEl) noteEl.value = S.sessionNote;
+  if (noteEl) { noteEl.value = S.sessionNote; noteEl.classList.toggle('has-text', !!S.sessionNote.trim()); }
 
   (sess.programs||[]).forEach(p => {
     S.board[p.code] = {
       code: p.code, name: p.name, source: p.source||'peak',
       stos: (p.stos||[]).map((s,si)=>{
-        const stoStatusMap = (S.child && DB.stoStatus[S.child.id]) ? DB.stoStatus[S.child.id] : {};
-        const statusKey = p.code + '_' + si;
         return {
           name: s.name||s,
           trials: [...(s.trials||[])],
           blocks: (s.blocks||[]).map(b=>[...b]),
           memo: s.memo||'',
           taskMemo: s.taskMemo||'',
-          status: stoStatusMap[statusKey] || s.status || 'active'
+          status: getStoStatus(p.code, s.name||s) || 'active'
         };
       }),
       currentSto: 0, memo: p.memo||''
@@ -3917,10 +4485,9 @@ function loadSessionFromArchive(sessId, dateStr) {
   // 저장 버튼을 덮어쓰기 모드로 표시
   const saveBtn = document.querySelector('[onclick="saveSess()"]');
   if (saveBtn) {
-    saveBtn.textContent = '💾 덮어쓰기 저장';
-    saveBtn.style.background = 'var(--amber)';
+    saveBtn.textContent = '💾 지금 저장';
   }
-  showToast(`세션 불러옴 — 수정 후 "덮어쓰기 저장" 클릭`,'ok');
+  showToast(sess.date + ' 기록을 열었어요 (수정하면 자동 저장)','ok');
 }
 
 function resetBoard() {
@@ -3929,7 +4496,7 @@ function resetBoard() {
   document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
   // 저장 버튼 원복
   const saveBtn = document.querySelector('[onclick="saveSess()"]');
-  if (saveBtn) { saveBtn.textContent='💾 저장'; saveBtn.style.background=''; }
+  if (saveBtn) { saveBtn.textContent='💾 지금 저장'; saveBtn.style.background=''; }
   renderTabs(); renderRecPanel();
   showToast('초기화되었습니다');
 }
@@ -3941,7 +4508,14 @@ function autoSave() {
   clearTimeout(autoSaveTimer);
   // 입력한 시점의 아동·날짜를 기억 (나중에 아동/날짜가 바뀌어도 원래 자리에 저장)
   if (S.child) _autoSaveCtx = { childId: S.child.id, date: document.getElementById('sDate')?.value };
+  _setSaveChip('pending');
   autoSaveTimer = setTimeout(() => { autoSaveTimer = null; _doAutoSave(); }, 5000);
+}
+function _setSaveChip(state) {
+  const el = document.getElementById('autoSaveIndicator'); if (!el) return;
+  const d = new Date(), hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  el.className = 'save-chip ' + state;
+  el.textContent = state === 'pending' ? '● 저장 대기…' : state === 'local' ? '✓ 이 기기에 저장 ' + hm : '✓ 저장됨 ' + hm;
 }
 // 대기 중인 자동저장을 지금 바로 실행 (아동 전환·날짜 변경·앱 닫기 직전)
 function flushAutoSave() {
@@ -3975,16 +4549,59 @@ async function _doAutoSave() {
     if (IS_ONLINE) await saveSessionToCloud(sessionData);
 
     // 상태 표시
-    const indicator = document.getElementById('autoSaveIndicator');
-    if (indicator) {
-      indicator.textContent = IS_ONLINE ? '✓ 자동저장됨 ☁️' : '✓ 자동저장됨 (로컬)';
-      indicator.style.color = 'var(--green)';
-      setTimeout(() => { if(indicator) indicator.textContent=''; }, 3000);
-    }
+    _setSaveChip(IS_ONLINE ? 'ok' : 'local');
 }
-// 앱을 닫거나 다른 앱으로 넘어갈 때 대기 중인 저장 실행 (아이패드 대응)
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAutoSave(); });
-window.addEventListener('pagehide', flushAutoSave);
+// ── 보던 화면 기억하기 (아이패드에서 다른 앱 갔다 오면 새로고침되는 문제 대응) ──
+function saveUIState() {
+  try {
+    const cur = S.current && S.board[S.current] ? S.current : null;
+    localStorage.setItem('aba_ui', JSON.stringify({
+      t: Date.now(), page: S.page || 'rec', childId: S.child ? S.child.id : null,
+      date: document.getElementById('sDate')?.value || '',
+      current: cur, sto: cur ? (S.board[cur].currentSto || 0) : 0,
+      grid: typeof isGridView !== 'undefined' && isGridView,
+      progTab: S.progTab || 'peak',
+      scroll: document.querySelector('.main')?.scrollTop || 0
+    }));
+  } catch(e) {}
+}
+function _loadUIState() {
+  try {
+    const u = JSON.parse(localStorage.getItem('aba_ui') || 'null');
+    if (u && Date.now() - (u.t || 0) < 12 * 3600 * 1000) return u;   // 12시간 이내만 복원
+  } catch(e) {}
+  return null;
+}
+async function restoreUIState() {
+  const u = _loadUIState();
+  if (!u || !u.childId || !DB.children.find(c => c.id === u.childId)) return false;
+  S._restoring = true;
+  try {
+    if (u.date) document.getElementById('sDate').value = u.date;
+    const sel = document.getElementById('childSel'); if (sel) sel.value = u.childId;
+    await onChild(u.childId);
+    if (u.current && S.board[u.current]) {
+      S.current = u.current;
+      S.board[u.current].currentSto = Math.min(u.sto || 0, S.board[u.current].stos.length - 1);
+    }
+    if (u.grid && typeof isGridView !== 'undefined' && !isGridView) toggleGridView();
+    if (u.page === 'programs' && u.progTab && u.progTab !== 'peak') {
+      go('programs');
+      const tabEl = [...document.querySelectorAll('.source-tab')].find(t => (t.getAttribute('onclick') || '').includes("'" + u.progTab + "'"));
+      if (tabEl) switchProgTab(u.progTab, tabEl);
+    } else {
+      go(u.page || 'rec');
+    }
+    renderTabs(); renderRecPanel();
+    onDateChange(document.getElementById('sDate').value);
+    setTimeout(() => { const m = document.querySelector('.main'); if (m) m.scrollTop = u.scroll || 0; }, 150);
+    showToast('보던 화면으로 돌아왔어요', 'ok');
+  } finally { S._restoring = false; }
+  return true;
+}
+// 앱을 닫거나 다른 앱으로 넘어갈 때: 대기 중인 저장 실행 + 보던 화면 기억
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushAutoSave(); saveUIState(); } });
+window.addEventListener('pagehide', () => { flushAutoSave(); saveUIState(); });
 
 function buildSessionData(dateOverride) {
   if (!S.child) return null;
@@ -4039,7 +4656,7 @@ async function saveSess() {
         }
         S.editingSessionId = null;
         const saveBtn = document.querySelector('[onclick="saveSess()"]');
-        if (saveBtn) { saveBtn.textContent='💾 저장'; saveBtn.style.background=''; }
+        if (saveBtn) { saveBtn.textContent='💾 지금 저장'; saveBtn.style.background=''; }
         showToast('세션 기록 삭제됨','ok');
         renderTabs(); renderRecPanel();
         return;
@@ -4097,7 +4714,7 @@ async function saveSess() {
   // 빈 상태 저장 후 보드 초기화 (재저장 방지)
   if (!progs.length) {
     const saveBtn = document.querySelector('[onclick="saveSess()"]');
-    if (saveBtn) { saveBtn.textContent='💾 저장'; saveBtn.style.background=''; }
+    if (saveBtn) { saveBtn.textContent='💾 지금 저장'; saveBtn.style.background=''; }
     showToast('빈 상태로 저장됨','ok');
     return;
   }
@@ -4112,7 +4729,7 @@ async function saveSess() {
   S.editingSessionId = sessionData.id; // 이후 자동저장도 같은 ID로
   // 저장 버튼 원복
   const saveBtn = document.querySelector('[onclick="saveSess()"]');
-  if (saveBtn) { saveBtn.textContent='💾 저장'; saveBtn.style.background=''; }
+  if (saveBtn) { saveBtn.textContent='💾 지금 저장'; saveBtn.style.background=''; }
 }
 
 // ════ 프로그램 편집 페이지 ════
@@ -4246,8 +4863,10 @@ function inlineEditSTO(code, idx, current) {
 function saveInlineEditSTO(code, idx, val) {
   if (!val.trim()) return;
   ensureCustomStos(code);
+  const oldName = DB.customStos[code][idx];
   DB.customStos[code][idx] = val.trim();
-  save();
+  renameStoKeys(code, oldName, val.trim(), true);
+  save(); saveAppDataToCloud();
   refreshProgList();
 }
 
@@ -4564,9 +5183,110 @@ function renderBarContent(tab) {
 }
 
 
+// 조건 변경 세로 점선 그리기 (Chart.js 플러그인)
+const phaseLinePlugin = {
+  id: 'phaseLines',
+  afterDatasetsDraw(chart) {
+    const lines = chart.options.plugins?.phaseLines?.lines || [];
+    if (!lines.length) return;
+    const { ctx, chartArea: a, scales: { x } } = chart;
+    ctx.save();
+    lines.forEach((l, n) => {
+      const cur = x.getPixelForValue(l.idx);
+      const prev = l.idx > 0 ? x.getPixelForValue(l.idx - 1) : a.left;
+      const px = l.idx > 0 ? (cur + prev) / 2 : Math.max(a.left + 2, cur - 12);
+      ctx.strokeStyle = l.color || '#7248d6'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '11px "Noto Sans KR", sans-serif';
+      const txt = l.label.length > 18 ? l.label.slice(0, 17) + '…' : l.label;
+      const w = ctx.measureText(txt).width + 8, y = a.top + 4 + (n % 3) * 17;
+      const tx = Math.min(px + 3, a.right - w);
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(tx, y, w, 15);
+      ctx.fillStyle = l.color || '#7248d6'; ctx.fillText(txt, tx + 4, y + 11);
+    });
+    ctx.restore();
+  }
+};
+function fillDetStoSel(code) {
+  const sel = document.getElementById('detStoSel'); if (!sel) return;
+  const prev = sel.value;
+  const names = [];
+  Object.values(DB.sessionArchive || {}).flat().filter(s => s.childId === S.child?.id).forEach(s => {
+    ((s.programs || []).find(p => p.code === code)?.stos || []).forEach(st => { if (st.name && !names.includes(st.name)) names.push(st.name); });
+  });
+  (S.board[code]?.stos || []).forEach(st => { if (!names.includes(st.name)) names.push(st.name); });
+  const tops = names.filter(n => !parentOf(code, n));
+  sel.innerHTML = tops.map(n => {
+    const fam = familyOf(code, n), ph = fam.reduce((k, x) => k + getPhases(code, x).length, 0);
+    return '<option value="' + n.replace(/"/g, '&quot;') + '">' + (fam.length > 1 ? '✂️ ' : '') + n + (ph ? ' · 🔀' + ph : '') + '</option>';
+  }).join('');
+  if (prev && tops.includes(prev)) sel.value = prev;
+}
+function renderDetPhase(code, ctx, sess) {
+  const name = document.getElementById('detStoSel').value;
+  const box = document.getElementById('detPhaseSummary');
+  if (!name) { box.innerHTML = '<div class="ph-empty">이 과제의 STO 기록이 아직 없어요</div>'; return; }
+  const fam = familyOf(code, name);
+  const colors = ['#2f6fe0', '#15935c', '#c97a06', '#d63b3b', '#0e8a8a', '#7248d6', '#b5487a'];
+  // 날짜별 점수
+  const pts = {};   // name -> {date: {plus, pp, n}}
+  const dates = new Set();
+  sess.forEach(s => {
+    const pr = (s.programs || []).find(p => p.code === code); if (!pr) return;
+    (pr.stos || []).forEach(st => {
+      if (!fam.includes(st.name)) return;
+      const t = [...(st.trials || []), ...(st.blocks || []).flat()].filter(Boolean);
+      if (!t.length) return;
+      (pts[st.name] = pts[st.name] || {})[s.date] = {
+        plus: Math.round(t.filter(x => x === '+').length / t.length * 100),
+        pp: Math.round(t.filter(x => x === '+' || x === 'P').length / t.length * 100), n: t.length };
+      dates.add(s.date);
+    });
+  });
+  const rng = getGraphRange();
+  const phases = fam.flatMap(n => getPhases(code, n).map(p => Object.assign({}, p, { who: n })))
+    .filter(p => p.date >= rng.from && p.date <= rng.to).sort((a, b) => a.date.localeCompare(b.date));
+  phases.forEach(p => dates.add(p.date));
+  const labels = [...dates].sort();
+  const datasets = [];
+  fam.forEach((n, i) => {
+    if (!pts[n]) return;
+    const col = colors[i % colors.length];
+    datasets.push({ label: (i ? '└ ' : '') + n + ' (+%)', data: labels.map(d => pts[n][d] ? pts[n][d].plus : null),
+      borderColor: col, backgroundColor: col, borderWidth: i ? 2 : 2.5, pointRadius: 4, tension: .2, spanGaps: true, fill: false });
+    if (!i) datasets.push({ label: n + ' (+P %)', data: labels.map(d => pts[n][d] ? pts[n][d].pp : null),
+      borderColor: col, borderDash: [4, 3], borderWidth: 1.5, pointRadius: 2, tension: .2, spanGaps: true, fill: false });
+  });
+  const lines = phases.map(p => ({ idx: labels.indexOf(p.date), label: (p.who !== name ? '└ ' : '') + p.kind + (p.text ? ': ' + p.text : '') }));
+  S.charts.c3 = new Chart(ctx, { type: 'line', data: { labels, datasets }, plugins: [phaseLinePlugin],
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 6 } },
+      plugins: { legend: { labels: { color: '#4f596e', font: { size: 10 }, boxWidth: 10 } }, phaseLines: { lines } },
+      scales: { x: { ticks: { color: '#7b8499', font: { size: 11 }, callback: function(v) { return this.getLabelForValue(v).slice(5).replace('-', '/'); } }, grid: { color: 'rgba(0,0,0,.06)' } },
+        y: { min: 0, max: 105, ticks: { color: '#7b8499', font: { size: 11 }, stepSize: 20, callback: v => v <= 100 ? v + '%' : '' }, grid: { color: 'rgba(0,0,0,.06)' } } } } });
+  // 구간별 평균
+  const cuts = phases.map(p => p.date);
+  const segs = [{ from: labels[0] || '', label: '처음' }].concat(phases.map(p => ({ from: p.date, label: (p.who !== name ? '└ ' + p.who + ' · ' : '') + p.kind + (p.text ? ': ' + p.text : '') })));
+  const rows = segs.map((sg, i) => {
+    const to = i + 1 < segs.length ? segs[i + 1].from : '9999-12-31';
+    const vals = []; fam.forEach(n => Object.entries(pts[n] || {}).forEach(([d, v]) => { if (d >= sg.from && d < to) vals.push(v.plus); }));
+    const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+    const col = avg === null ? 'var(--text3)' : avg >= 80 ? 'var(--green)' : avg >= 50 ? 'var(--accent)' : 'var(--red)';
+    return '<tr><td>' + (sg.from ? sg.from.slice(5).replace('-', '/') : '-') + '~</td><td>' + sg.label + '</td><td>' + vals.length + '회</td><td style="color:' + col + ';font-weight:700">' + (avg === null ? '-' : avg + '%') + '</td></tr>';
+  });
+  const list = fam.flatMap(n => getPhases(code, n).map(p => Object.assign({}, p, { who: n })));
+  box.innerHTML = '<table class="ph-table"><thead><tr><th>시작</th><th>조건</th><th>회기</th><th>평균 +%</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>'
+    + (list.length ? '<div class="ph-list">' + list.map(p => '<span>' + p.date.slice(5).replace('-', '/') + ' ' + p.kind + (p.text ? ': ' + p.text : '') + (p.who !== name ? ' (' + p.who + ')' : '')
+      + ' <button onclick="deletePhase(\'' + p.key.replace(/'/g, "\\'") + '\')" title="지우기">✕</button></span>').join('') + '</div>'
+      : '<div class="ph-empty">조건 변경 기록이 없어요. 세션 기록에서 STO 상태 버튼 → 🔀 조건 변경 기록으로 남길 수 있어요.</div>');
+}
+
 function renderDet() {
   const code = document.getElementById('detSel').value;
   const viewMode = document.getElementById('detViewMode')?.value || 'total';
+  document.getElementById('detStoSel')?.classList.toggle('hidden', viewMode !== 'phase');
+  const _box = document.getElementById('detPhaseSummary'); if (_box) _box.innerHTML = '';
   if (!code||!S.child) return;
   dc('c3');
   const rng=getGraphRange();
@@ -4580,7 +5300,10 @@ function renderDet() {
   const ctx=document.getElementById('c3').getContext('2d');
   const colors=['#34d48a','#4f8ef7','#f5a623','#9b6dff','#f05656','#2ec4b6','#ff6b6b','#ffd93d'];
 
-  if (viewMode==='sto') {
+  if (viewMode==='phase') {
+    fillDetStoSel(code);
+    renderDetPhase(code, ctx, sess);
+  } else if (viewMode==='sto') {
     // STO별 개별 라인
     const stoMap={};
     sess.forEach(s=>{
@@ -4738,7 +5461,7 @@ function generateDailyNote() {
   if (hasUnsavedNote() && !confirm('저장하지 않은 일지가 있어요. 새로 생성하면 지금 내용은 사라져요. 계속할까요?')) return;
   const dateStr = document.getElementById('noteTargetDate')?.value
     || document.getElementById('sDate')?.value
-    || new Date().toISOString().split('T')[0];
+    || _localYMD(new Date());
 
   const allSess = [...(DB.sessionArchive[dateStr]||[]), ...DB.sessions.filter(s=>s.date===dateStr)];
   const sess = allSess.find(s=>s.childId===S.child.id && s.programs?.length);
@@ -4821,7 +5544,7 @@ function saveDailyNote() {
   const text = document.getElementById('dailyNoteText')?.value?.trim();
   if (!text || text === '일지 생성 중...') { showToast('저장할 일지가 없습니다','err'); return; }
   // 생성할 때의 날짜·아동·종류로 저장 (화면 날짜가 달라도 정확히 저장)
-  const dateStr = S.noteDate || document.getElementById('sDate')?.value || new Date().toISOString().split('T')[0];
+  const dateStr = S.noteDate || document.getElementById('sDate')?.value || _localYMD(new Date());
   const childId = S.noteChildId || S.child.id;
   const type = S.noteType || 'note';
 
@@ -4845,7 +5568,7 @@ function generateHomeworkMsg() {
   if (hasUnsavedNote() && !confirm('저장하지 않은 일지가 있어요. 새로 생성하면 지금 내용은 사라져요. 계속할까요?')) return;
   const dateStr = document.getElementById('noteTargetDate')?.value
     || document.getElementById('sDate')?.value
-    || new Date().toISOString().split('T')[0];
+    || _localYMD(new Date());
 
   const allSess = [...(DB.sessionArchive[dateStr]||[]), ...DB.sessions.filter(s=>s.date===dateStr)];
   const sess = allSess.find(s=>s.childId===S.child.id && s.programs?.length);
@@ -4952,6 +5675,7 @@ function editHistLTO(sessId, progIdx) {
 let isGridView = false;
 
 function toggleGridView() {
+  setTimeout(saveUIState, 0);
   isGridView = !isGridView;
   const btn = document.getElementById('gridViewBtn');
   const tabArea = document.getElementById('tabArea');
@@ -5021,16 +5745,7 @@ function buildGridCard(p, gi) {
       +'<span class="grid-trial-lbl">'+(r.row<0?'':'B'+(r.row+1))+'</span>'+cells+'</div>';
   }).join('');
 
-  // 참고 노트 미리보기
-  const noteKey = p.code+'_'+curStoIdx;
-  const note = (DB.customStoNotes||{})[noteKey]||{};
-  const noteParts = [];
-  if (note.sd) noteParts.push('<div style="display:flex;gap:4px;margin-top:3px"><span style="font-size:9px;font-weight:700;color:var(--accent);min-width:28px;flex-shrink:0">📌SD</span><span style="font-size:10px;color:var(--text2);line-height:1.4">'+note.sd+'</span></div>');
-  if (note.reinforce) noteParts.push('<div style="display:flex;gap:4px;margin-top:2px"><span style="font-size:9px;font-weight:700;color:var(--green);min-width:28px;flex-shrink:0">🎁강화</span><span style="font-size:10px;color:var(--text2);line-height:1.4">'+note.reinforce+'</span></div>');
-  if (note.errorCorrection) noteParts.push('<div style="display:flex;gap:4px;margin-top:2px"><span style="font-size:9px;font-weight:700;color:var(--amber);min-width:28px;flex-shrink:0">🔄오류</span><span style="font-size:10px;color:var(--text2);line-height:1.4">'+note.errorCorrection+'</span></div>');
-  const notePreview = noteParts.length
-    ? '<div style="background:rgba(79,142,247,.06);border-left:2px solid var(--accent);padding:5px 7px;border-radius:0 4px 4px 0;margin-top:5px">'+noteParts.join('')+'</div>'
-    : '';
+  const notePreview = stoMemoBox(p.code, curSto ? curSto.name : '', true);
 
   return '<div class="grid-card'+(isActive?' active':'')+(isMastery?' mastery':'')+'" id="gc-'+p.code+'" data-prog-code="'+p.code+'" draggable="true" data-drag-code="'+p.code+'">'
     +'<div class="grid-card-header" data-select-prog="'+p.code+'">'
@@ -5044,14 +5759,17 @@ function buildGridCard(p, gi) {
     +'<div class="grid-trial-bar">'+dots+blockInfo+'</div>'
     +'<div class="grid-score-btns">'
     +'<button class="grid-sc plus" data-score-code="'+p.code+'" data-score="+">+</button>'
-    +'<button class="grid-sc minus" data-score-code="'+p.code+'" data-score="-">−</button>'
     +'<button class="grid-sc prompt" data-score-code="'+p.code+'" data-score="P">P</button>'
+    +'<button class="grid-sc minus" data-score-code="'+p.code+'" data-score="-">−</button>'
     +'</div>'
     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">'
     +'<span style="font-size:9px;color:var(--text3);font-family:var(--mono)">'+( (curSto?.trials||[]).filter(function(t){return t;}).length)+'/10'
     +((curSto?.blocks||[]).length?' +블록'+(curSto.blocks.length)+'개':'')
     +'</span>'
-    +'<button class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:9px" data-addblock-code="'+p.code+'">+10회</button>'
+    +'<span style="display:flex;gap:4px">'
+    +'<button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px" data-grid-undo="1">↩ 취소</button>'
+    +'<button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px" data-addblock-code="'+p.code+'">+10회</button>'
+    +'</span>'
     +'</div>'
     +'</div>';
 }
@@ -5068,7 +5786,7 @@ function renderFlowColumns() {
   const entries = Object.values(S.board);
 
   if (!entries.length) {
-    wrap.innerHTML = '<div style="color:var(--text3);padding:20px;font-size:12px">프로그램을 추가해주세요 (+ 프로그램 추가 버튼)</div>';
+    wrap.innerHTML = emptyBoardHTML();
     return;
   }
 
@@ -5104,6 +5822,7 @@ function renderFlowColumns() {
   }
 
   wrap.innerHTML = html;
+  growStickies(wrap);
 
   // 이벤트 등록
   _bindFlowEvents(wrap, childId, groups);
@@ -5175,6 +5894,7 @@ function _bindFlowEvents(wrap, childId, groups) {
     if (hdr) { e.stopPropagation(); gridSelectProg(hdr.dataset.selectProg); return; }
     const sc = e.target.closest('[data-score-code]');
     if (sc) { e.stopPropagation(); gridInputScore(sc.dataset.scoreCode, sc.dataset.score); return; }
+    if (e.target.closest('[data-grid-undo]')) { e.stopPropagation(); undoLast(); return; }
     const ab = e.target.closest('[data-addblock-code]');
     if (ab) {
       e.stopPropagation();
@@ -5343,11 +6063,13 @@ function _renderFlowGroups_unused() {
 }
 
 function gridSelectProg(code) {
+  setTimeout(saveUIState, 0);
   S.current = code;
   renderGridView();
 }
 
 function gridSelectSTO(code, idx) {
+  setTimeout(saveUIState, 0);
   saveMemo();
   if (S.board[code]) {
     S.board[code].currentSto = idx;
@@ -5408,14 +6130,14 @@ async function onChild(id) {
   S.board = {}; S.current = null; S.editingSessionId = null; S.tabOrder = [];
   S.sessionNote = '';
   const noteEl = document.getElementById('sessionNote');
-  if (noteEl) noteEl.value = '';
+  if (noteEl) { noteEl.value = ''; noteEl.classList.remove('has-text'); }
   document.querySelectorAll('.chip').forEach(ch=>ch.classList.remove('on'));
   // 즉시 화면 비우기 (이전 아동 기록이 남지 않도록)
   renderTabs(); renderRecPanel();
 
   S.child=DB.children.find(c=>c.id===id)||null;
   if(S.child){
-    document.getElementById('rec-meta').textContent=`${S.child.name} · VB-MAPP ${S.child.vbmapp} · PEAK ${S.child.peak}`;
+    document.getElementById('rec-meta').textContent=[S.child.name, S.child.vbmapp?('VB-MAPP '+S.child.vbmapp):'', S.child.peak?('PEAK '+S.child.peak):'', S.child.diag||''].filter(Boolean).join(' · ');
     if(IS_ONLINE){
       // custom STO + 최근 30일 세션 기록 클라우드에서 불러오기
       await loadCustomStosFromCloud(S.child.id);
@@ -5435,6 +6157,8 @@ async function onChild(id) {
   }
   if(S.page==='graph')renderG();
   if(S.page==='hist')renderHist();
+  renderTodayKids();
+  if (!S._restoring) saveUIState();
 }
 
 function renderKids() {
@@ -5570,7 +6294,7 @@ function closeModal(id){document.getElementById(id).classList.remove('open');}
 function doExport() {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));
-  a.download=`ABA_${new Date().toISOString().split('T')[0]}.json`;a.click();
+  a.download=`ABA_${_localYMD(new Date())}.json`;a.click();
   showToast('내보내기 완료','ok');
 }
 
@@ -5585,7 +6309,7 @@ function go(page) {
   if(page==='graph')renderG();
   if(page==='hist'){
     const nd = document.getElementById('noteTargetDate');
-    if (nd) nd.value = new Date().toISOString().split('T')[0];
+    if (nd) nd.value = _localYMD(new Date());
     if(IS_ONLINE && S.child){
       loadAllSessionsFromCloud(S.child.id).then(()=>renderHist());
     } else {
@@ -5596,6 +6320,7 @@ function go(page) {
   if(page==='attend')initAttend();
   if(page==='calendar')renderCalendar();
   if(page==='mastered')renderMasteredPage();
+  if (!S._restoring) saveUIState();
 }
 
 
@@ -5632,7 +6357,7 @@ function renderWeekCalendar(grid, legend, title) {
   mon.setDate(now.getDate() + (dayOfWeek===0?-6:1-dayOfWeek) + calWeekOffset*7);
 
   const weekDays = Array.from({length:6},(_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return d; });
-  const todayStr = now.toISOString().split('T')[0];
+  const todayStr = _localYMD(now);
   title.textContent = (weekDays[0].getMonth()+1)+'/'+weekDays[0].getDate()+' – '+(weekDays[5].getMonth()+1)+'/'+weekDays[5].getDate();
 
   // 타임 슬롯 09:00~19:00, 30분 단위
@@ -5654,7 +6379,7 @@ function renderWeekCalendar(grid, legend, title) {
   html += '<div style="background:var(--bg3);padding:6px 4px;text-align:center;border-bottom:1px solid var(--border);border-right:1px solid var(--border);color:var(--text3)">시간</div>';
   weekDays.forEach((d,i)=>{
     const dow=DOW_SHORT[i];
-    const ds=d.toISOString().split('T')[0];
+    const ds=_localYMD(d);
     const isToday=ds===todayStr, isWeekend=i===5;
     html+='<div style="background:'+(isToday?'rgba(79,142,247,.12)':'var(--bg3)')+';padding:6px 4px;text-align:center;border-bottom:1px solid var(--border);'+(i<5?'border-right:1px solid var(--border);':'')+';font-weight:'+(isToday?700:500)+';color:'+(isWeekend?'var(--red)':isToday?'var(--accent)':'var(--text2)')+'">'+dow+' <span style="font-size:10px;color:var(--text3)">'+d.getDate()+'</span></div>';
   });
@@ -5719,7 +6444,7 @@ function renderWeekCalendar(grid, legend, title) {
         content+='<div style="background:'+kidColors[k.id]+'22;border-left:3px solid '+kidColors[k.id]+';height:'+fillPct+'%;min-height:4px;border-radius:0 4px 4px 0"></div>';
       });
 
-      html+='<div style="background:'+(d.toISOString().split('T')[0]===todayStr?'rgba(79,142,247,.04)':rowBg)+';height:'+SLOT_PX+'px;box-sizing:border-box;padding:1px 3px;'+border+';'+(di<5?'border-right:1px solid var(--border)':'')+';position:relative;overflow:hidden">'+content+'</div>';
+      html+='<div style="background:'+(_localYMD(d)===todayStr?'rgba(79,142,247,.04)':rowBg)+';height:'+SLOT_PX+'px;box-sizing:border-box;padding:1px 3px;'+border+';'+(di<5?'border-right:1px solid var(--border)':'')+';position:relative;overflow:hidden">'+content+'</div>';
     });
   });
 
@@ -5747,7 +6472,7 @@ function calNext() {
 function openAddCalEvent() {
   const modal = document.getElementById('calEventModal');
   if (!modal) return;
-  document.getElementById('calEventDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('calEventDate').value = _localYMD(new Date());
   document.getElementById('calEventTitle').value = '';
   modal.classList.add('open');
 }
@@ -5786,7 +6511,7 @@ function renderCalendar() {
   function getInitials(name) { return name ? name.slice(0,1) : '?'; }
 
   const days = Array.from({length: new Date(calYear, calMonth+1, 0).getDate()}, (_,i)=>i+1);
-  const today = new Date().toISOString().split('T')[0];
+  const today = _localYMD(new Date());
 
   const headers = DOW_KR.map(d=>`<div style="text-align:center;font-size:11px;color:var(--text3);padding:4px 0;font-weight:500">${d}</div>`).join('');
 
