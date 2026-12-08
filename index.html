@@ -143,6 +143,13 @@ body.sb-collapsed .sb-toggle{left:28px}
 .kind-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .phase-note{font-size:11.5px;color:var(--purple);background:rgba(114,72,214,.07);border-radius:6px;padding:4px 8px;margin:-4px 0 8px}
 .phase-note span{color:var(--text3)}
+.phase-note[data-phl-code]{cursor:pointer}
+.phase-note .phl-edit{float:right;font-size:10.5px;color:var(--purple);opacity:.75}
+.ph-preview{font-size:11.5px;color:var(--purple);background:rgba(114,72,214,.07);border-radius:6px;padding:5px 8px;margin-top:8px}
+.phl-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.phl-row>div{flex:1}
+.btn-xs{padding:3px 8px;font-size:11px}
+.phl-wide{width:100%;margin-top:8px}
 .form-pop{position:fixed;z-index:3000;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 30px rgba(20,28,45,.18);padding:14px;width:300px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:4px}
 .form-pop-title{font-size:13px;font-weight:600;margin-bottom:6px}
 .form-pop label{font-size:11px;color:var(--text2);margin-top:6px}
@@ -3773,7 +3780,8 @@ function buildStoTrend(code, name) {
   for (const s of sess) {
     if (pts.length >= 3) break;
     const pr = (s.programs || []).find(x => x.code === code);
-    const st = pr && (pr.stos || []).find(x => x.name === name);
+    const al = aliasesOf(code, name);
+    const st = pr && (pr.stos || []).find(x => al.includes(x.name));
     if (!st) continue;
     const t = [...(st.trials || []), ...(st.blocks || []).flat()].filter(Boolean);
     if (t.length) pts.unshift({ d: s.date.slice(5), p: Math.round(t.filter(x => x === '+').length / t.length * 100) });
@@ -3900,15 +3908,87 @@ function getPhases(code, name) {
   return Object.entries(m).filter(([k, v]) => v && !v.deleted && v.code === code && v.name === name)
     .map(([k, v]) => Object.assign({ key: k }, v)).sort((a, b) => a.date.localeCompare(b.date));
 }
-function addPhase(code, name, date, kind, text) {
+function addPhase(code, name, date, kind, text, rename) {
   const m = _cidMap('stoPhases');
   const id = Date.now().toString(36);
-  m[_stoKey(code, name) + '::' + id] = { code, name, date, kind, text, t: Date.now() };
+  let cur = name;
+  const e = { code, name, date, kind, text, t: Date.now() };
+  if (rename) {
+    const nn = _autoName(code, name, kind, text);
+    if (nn !== name && !(S.board[code]?.stos || []).some(s => s.name === nn)) {
+      e.base = _baseOf(code, name); e.from = name; e.to = nn;
+      _renameStoEverywhere(code, name, nn);
+      e.name = cur = nn;
+    }
+  }
+  m[_stoKey(code, cur) + '::' + id] = e;
   save(); saveAppDataToCloud();
+  return cur;
 }
 function deletePhase(key) {
-  const m = _cidMap('stoPhases');
-  if (m[key] && confirm('이 조건 변경 기록을 지울까요?')) { m[key] = Object.assign({}, m[key], { deleted: true, t: Date.now() }); save(); saveAppDataToCloud(); renderDet(); }
+  const m = _cidMap('stoPhases'); const ph = m[key];
+  if (!ph) return;
+  const latest = ph.to && !_isRenamedFurther(ph.code, ph.to);
+  if (!confirm('이 조건 변경 기록을 지울까요?' + (latest && ph.from ? '\nSTO 이름도 "' + ph.from + '"(으)로 되돌려요' : ''))) return;
+  if (latest && ph.from) {
+    _renameStoEverywhere(ph.code, ph.to, ph.from);
+    m[key] = Object.assign({}, m[key], { name: ph.from, deleted: true, t: Date.now() });   // 연결 해제 → 기록은 원래 이름으로 합쳐짐
+  } else {
+    m[key] = Object.assign({}, m[key], { deleted: true, keepLink: !!ph.to, t: Date.now() });   // 중간 기록: 이름 연결은 유지
+  }
+  // 쪼개기 기록을 지우면 쪼개기도 취소
+  if (ph.kind === '단계 쪼갬' && getSplit(ph.code, ph.name)) _cancelSplit(ph.code, ph.name, true);
+  save(); saveAppDataToCloud(); _refreshAfterPhase();
+}
+function _refreshAfterPhase() {
+  if (!document.getElementById('p-graph')?.classList.contains('hidden')) { try { renderDet(); } catch (e) {} }
+  if (S.board && Object.keys(S.board).length) { renderTabs(); renderRecPanel(); if (typeof isGridView !== 'undefined' && isGridView) renderFlowColumns(); }
+}
+// ── 이름 바뀐 STO 연결 (그래프에서 이어 보기) ──
+function _renameEdges(code) {
+  const m = (S.child && (DB.stoPhases || {})[S.child.id]) || {};
+  return Object.values(m).filter(v => v && v.code === code && v.from && v.to);
+}
+function _activeEdge(e) { return !e.deleted || e.keepLink; }
+function _isRenamedFurther(code, name) { return _renameEdges(code).some(e => _activeEdge(e) && e.from === name); }
+function canonName(code, n) {
+  const E = _renameEdges(code); const seen = new Set();
+  while (!seen.has(n)) {
+    seen.add(n);
+    const f = E.find(e => _activeEdge(e) && e.from === n); if (f) { n = f.to; continue; }
+    const d = E.find(e => !_activeEdge(e) && e.to === n); if (d) { n = d.from; continue; }
+    break;
+  }
+  return n;
+}
+function aliasesOf(code, name) {
+  const cn = canonName(code, name); const out = [name];
+  _renameEdges(code).forEach(e => [e.from, e.to].forEach(x => { if (!out.includes(x) && canonName(code, x) === cn) out.push(x); }));
+  return out;
+}
+function _baseOf(code, name) {
+  const e = _renameEdges(code).find(e => _activeEdge(e) && e.to === name && e.base);
+  return e ? e.base : name;
+}
+function _autoName(code, name, kind, text) { return _baseOf(code, name) + ' (' + (text || kind) + ')'; }
+// STO 이름을 보드·상태·메모·조건기록·쪼개기 정보까지 한 번에 바꾸기
+function _renameStoEverywhere(code, oldN, newN, link) {
+  if (!oldN || !newN || oldN === newN || !S.child) return;
+  const p = S.board[code];
+  if (p) p.stos.forEach(s => { if (s.name === oldN) s.name = newN; });
+  renameStoKeys(code, oldN, newN, false);
+  const ph = _cidMap('stoPhases');
+  Object.keys(ph).forEach(k => { const v = ph[k]; if (v && v.code === code && v.name === oldN) ph[k] = Object.assign({}, v, { name: newN, t: Date.now() }); });
+  const sp = _cidMap('stoSplits');
+  Object.keys(sp).forEach(k => {
+    const v = sp[k]; if (!v || v.code !== code) return;
+    let nv = v;
+    if ((v.children || []).includes(oldN)) nv = Object.assign({}, nv, { children: v.children.map(x => x === oldN ? newN : x), t: Date.now() });
+    if (v.parent === oldN) { sp[_stoKey(code, newN)] = Object.assign({}, nv, { parent: newN, t: Date.now() }); sp[k] = Object.assign({}, v, { deleted: true, t: Date.now() }); }
+    else if (nv !== v) sp[k] = nv;
+  });
+  if (link) ph[_stoKey(code, newN) + '::' + Date.now().toString(36) + 'r'] = { code, name: newN, from: oldN, to: newN, base: oldN, kind: '이름 변경', date: _localYMD(new Date()), deleted: true, keepLink: true, t: Date.now() };
+  save(); saveAppDataToCloud(); autoSave();
 }
 function getSplit(code, parent) { const e = ((DB.stoSplits||{})[S.child?.id] || {})[_stoKey(code, parent)]; return (e && !e.deleted && (e.children||[]).length) ? e : null; }
 function parentOf(code, name) {
@@ -3924,6 +4004,7 @@ function familyOf(code, name) {   // 자신 + 쪼갠 하위 단계(여러 단계
 // 보드 STO 목록에 쪼갠 단계를 원래 STO 바로 아래에 끼워 넣기
 function insertSplitChildren(code, stos) {
   if (!S.child) return stos;
+  stos.forEach(s => { const cn = canonName(code, s.name); if (cn !== s.name && !stos.some(x => x.name === cn)) { s.name = cn; s.status = getStoStatus(code, cn) || 'active'; } });
   const out = [];
   const names = new Set(stos.map(s => s.name));
   const add = (s) => {
@@ -3948,19 +4029,97 @@ function openPhaseForm(code, idx, anchor) {
     <label>무엇을 바꿨나요?</label>
     <div class="kind-chips">${PHASE_KINDS.map((k,i)=>`<button type="button" class="kind-chip${i===0?' on':''}" data-kind="${k}">${k}</button>`).join('')}</div>
     <label>어떻게 바꿨나요?</label><input type="text" id="ph-text" placeholder="예: 신체 촉구 → 몸짓 촉구">
-    <label>언제부터</label><input type="date" id="ph-date" value="${today}">`,
+    <label>언제부터</label><input type="date" id="ph-date" value="${today}">
+    <div class="ph-preview" id="ph-preview"></div>`,
     m => {
       const kind = m.querySelector('.kind-chip.on')?.dataset.kind || '기타';
       const text = m.querySelector('#ph-text').value.trim();
       const date = m.querySelector('#ph-date').value || today;
-      addPhase(code, sto.name, date, kind, text);
-      renderRecPanel();
-      showToast('🔀 조건 변경 기록됨 · 진행 그래프에 표시돼요', 'ok');
+      const nn = addPhase(code, sto.name, date, kind, text, true);
+      _refreshAfterPhase();
+      showToast('🔀 조건 변경 기록됨' + (nn !== sto.name ? ' · 이름: ' + nn : ''), 'ok');
     });
-  document.getElementById('formPop')?.addEventListener('click', e => {
+  _wirePhaseForm(code, sto.name);
+}
+function _wirePhaseForm(code, name) {
+  const pop = document.getElementById('formPop'); if (!pop) return;
+  const upd = () => {
+    const kind = pop.querySelector('.kind-chip.on')?.dataset.kind || '기타';
+    const text = pop.querySelector('#ph-text').value.trim();
+    const pv = pop.querySelector('#ph-preview'); if (pv) pv.innerHTML = '이름이 <b>' + _autoName(code, name, kind, text).replace(/</g, '&lt;') + '</b>(으)로 바뀌어요';
+  };
+  pop.addEventListener('click', e => {
     const k = e.target.closest('.kind-chip'); if (!k) return;
-    document.querySelectorAll('#formPop .kind-chip').forEach(x => x.classList.toggle('on', x === k));
+    pop.querySelectorAll('.kind-chip').forEach(x => x.classList.toggle('on', x === k)); upd();
   });
+  pop.querySelector('#ph-text')?.addEventListener('input', upd);
+  upd();
+}
+// 이 STO의 조건 변경·쪼개기 기록 목록 (세션 기록 화면에서 수정·삭제)
+function openPhaseList(code, name, anchor) {
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const ph = getPhases(code, name);
+  const sp = getSplit(code, name), par = parentOf(code, name);
+  const rows = ph.map(p => '<div class="phl-row"><div><b>' + p.date.slice(5).replace('-', '/') + '</b> ' + esc(p.kind) + (p.text ? ' · ' + esc(p.text) : '') + '</div>'
+    + (p.kind === '단계 쪼갬' ? '' : '<button class="btn btn-ghost btn-xs" data-phl-edit="' + esc(p.key) + '">수정</button>')
+    + '<button class="btn btn-ghost btn-xs" data-phl-del="' + esc(p.key) + '">삭제</button></div>').join('');
+  openPopover(anchor, '<div class="form-pop-title">🔀 조건 변경 · 쪼개기 기록</div><div style="font-size:11px;color:var(--text3)">' + esc(name) + '</div>'
+    + (rows || '<div style="font-size:12px;color:var(--text3);padding:6px 0">조건 변경 기록이 없어요</div>')
+    + (sp ? '<button class="btn btn-ghost btn-sm phl-wide" data-phl-split="' + esc(name) + '">✂️ 쪼갠 단계 수정 (' + sp.children.length + '단계)</button>' : '')
+    + (par ? '<button class="btn btn-ghost btn-sm phl-wide" data-phl-split="' + esc(par) + '">✂️ 상위 "' + esc(par) + '" 쪼개기 수정</button>' : ''),
+    () => true);
+  const pop = document.getElementById('formPop');
+  pop.addEventListener('click', e => {
+    const ed = e.target.closest('[data-phl-edit]'), dl = e.target.closest('[data-phl-del]'), spb = e.target.closest('[data-phl-split]');
+    if (ed) { const k = ed.dataset.phlEdit; closePopover(); openPhaseEdit(k, anchor); }
+    else if (dl) { const k = dl.dataset.phlDel; closePopover(); deletePhase(k); }
+    else if (spb) {
+      const pn = spb.dataset.phlSplit; closePopover();
+      const i = (S.board[code]?.stos || []).findIndex(s => s.name === pn);
+      if (i >= 0) openSplitForm(code, i, anchor); else showToast('보드에 "' + pn + '"이(가) 없어요', 'err');
+    }
+  });
+}
+function openPhaseEdit(key, anchor) {
+  const m = _cidMap('stoPhases'); const ph = m[key]; if (!ph) return;
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const canRename = ph.to && !_isRenamedFurther(ph.code, ph.to);
+  openPopover(anchor, `
+    <div class="form-pop-title">🔀 조건 변경 수정</div>
+    <div style="font-size:11px;color:var(--text3)">${esc(ph.name)}</div>
+    <label>무엇을 바꿨나요?</label>
+    <div class="kind-chips">${PHASE_KINDS.map(k=>`<button type="button" class="kind-chip${k===ph.kind?' on':''}" data-kind="${k}">${k}</button>`).join('')}</div>
+    <label>어떻게 바꿨나요?</label><input type="text" id="ph-text" value="${esc(ph.text)}">
+    <label>언제부터</label><input type="date" id="ph-date" value="${ph.date}">
+    ${canRename ? '<div class="ph-preview" id="ph-preview"></div>' : ''}`,
+    pop => {
+      const kind = pop.querySelector('.kind-chip.on')?.dataset.kind || ph.kind;
+      const text = pop.querySelector('#ph-text').value.trim();
+      const date = pop.querySelector('#ph-date').value || ph.date;
+      let upd = Object.assign({}, m[key], { kind, text, date, t: Date.now() });
+      if (canRename) {
+        const nn = (ph.base || ph.from) + ' (' + (text || kind) + ')';
+        if (nn !== ph.to && !(S.board[ph.code]?.stos || []).some(s => s.name === nn)) {
+          _renameStoEverywhere(ph.code, ph.to, nn);
+          upd = Object.assign(upd, { to: nn, name: nn });
+        }
+      }
+      m[key] = upd;
+      save(); saveAppDataToCloud(); _refreshAfterPhase();
+      showToast('수정했어요', 'ok');
+    });
+  const pop = document.getElementById('formPop');
+  pop.addEventListener('click', e => {
+    const k = e.target.closest('.kind-chip'); if (!k) return;
+    pop.querySelectorAll('.kind-chip').forEach(x => x.classList.toggle('on', x === k)); upd();
+  });
+  const upd = () => {
+    const pv = pop.querySelector('#ph-preview'); if (!pv) return;
+    const kind = pop.querySelector('.kind-chip.on')?.dataset.kind || ph.kind;
+    const text = pop.querySelector('#ph-text').value.trim();
+    pv.innerHTML = '이름: <b>' + esc((ph.base || ph.from) + ' (' + (text || kind) + ')') + '</b>';
+  };
+  pop.querySelector('#ph-text').addEventListener('input', upd); upd();
 }
 function openSplitForm(code, idx, anchor) {
   const p = S.board[code]; const sto = p?.stos[idx]; if (!sto) return;
@@ -3972,13 +4131,39 @@ function openSplitForm(code, idx, anchor) {
     <textarea id="sp-list" rows="4" placeholder="예:
 2가지 색 중 고르기
 3가지 색 중 고르기">${ex ? ex.children.join('\n') : ''}</textarea>
-    <div style="font-size:11px;color:var(--text3);margin-top:4px">원래 STO는 "쪼갬"으로 바뀌고, 하위 단계를 모두 완수하면 다시 알려드려요</div>`,
+    <div style="font-size:11px;color:var(--text3);margin-top:4px">${ex ? '같은 줄의 이름을 고치면 그 단계 기록이 그대로 이어져요' : '원래 STO는 "쪼갬"으로 바뀌고, 하위 단계를 모두 완수하면 다시 알려드려요'}</div>
+    ${ex ? '<button type="button" class="btn btn-ghost btn-sm phl-wide" id="sp-cancel" style="color:var(--red)">쪼개기 취소 (원래 STO로 되돌리기)</button>' : ''}`,
     m => {
       const kids = m.querySelector('#sp-list').value.split('\n').map(s => s.trim()).filter(Boolean)
         .filter((v, i, a) => a.indexOf(v) === i && v !== sto.name);
       if (!kids.length) { showToast('하위 단계를 한 줄 이상 적어주세요', 'err'); return false; }
-      doSplit(code, idx, kids);
+      if (ex) ex.children.forEach((old, i) => {
+        const nw = kids[i];
+        if (nw && old !== nw && !kids.includes(old) && !ex.children.includes(nw)) _renameStoEverywhere(code, old, nw, true);
+      });
+      doSplit(code, p.stos.findIndex(s => s.name === sto.name), kids);
     });
+  document.getElementById('sp-cancel')?.addEventListener('click', () => {
+    if (!confirm('"' + sto.name + '" 쪼개기를 취소할까요?\n기록이 없는 하위 단계는 보드에서 빠져요')) return;
+    closePopover(); _cancelSplit(code, sto.name);
+  });
+}
+function _cancelSplit(code, parent, quiet) {
+  const sp = _cidMap('stoSplits'); const k = _stoKey(code, parent); const ex = sp[k]; if (!ex) return;
+  sp[k] = Object.assign({}, ex, { deleted: true, t: Date.now() });
+  setStoStatus(code, parent, 'active');
+  const p = S.board[code];
+  if (p) {
+    p.stos = p.stos.filter(s => !(ex.children || []).includes(s.name) || (s.trials || []).some(Boolean) || (s.blocks || []).flat().some(Boolean));
+    p.stos.forEach(s => { if (s.name === parent) s.status = 'active'; });
+    p.currentSto = Math.max(0, p.stos.findIndex(s => s.name === parent));
+  }
+  if (!quiet) {
+    const ph = _cidMap('stoPhases');
+    Object.keys(ph).forEach(x => { const v = ph[x]; if (v && !v.deleted && v.code === code && v.name === parent && v.kind === '단계 쪼갬') ph[x] = Object.assign({}, v, { deleted: true, t: Date.now() }); });
+  }
+  save(); saveAppDataToCloud(); autoSave(); _refreshAfterPhase();
+  showToast('쪼개기를 취소했어요', 'ok');
 }
 function doSplit(code, idx, kids) {
   const p = S.board[code]; const sto = p.stos[idx];
@@ -3986,6 +4171,10 @@ function doSplit(code, idx, kids) {
   const ex = getSplit(code, sto.name);
   _cidMap('stoSplits')[_stoKey(code, sto.name)] = { code, parent: sto.name, children: kids, date: ex ? ex.date : today, t: Date.now() };
   if (!ex) addPhase(code, sto.name, today, '단계 쪼갬', kids.length + '단계로 나눔');
+  else {
+    const ph = _cidMap('stoPhases');
+    Object.keys(ph).forEach(x => { const v = ph[x]; if (v && !v.deleted && v.code === code && v.name === sto.name && v.kind === '단계 쪼갬') ph[x] = Object.assign({}, v, { text: kids.length + '단계로 나눔', t: Date.now() }); });
+  }
   setStoStatus(code, sto.name, 'split');
   sto.status = 'split';
   p.stos = insertSplitChildren(code, p.stos);
@@ -4007,10 +4196,19 @@ function _checkSplitDone(code, name) {
 }
 // 기록 화면에 최근 조건 변경 한 줄 표시
 function phaseNote(code, name) {
-  const ph = getPhases(code, name); if (!ph.length) return '';
-  const l = ph[ph.length - 1];
-  return '<div class="phase-note">🔀 ' + l.date.slice(5).replace('-','/') + ' 부터 · <b>' + l.kind + '</b>' + (l.text ? ' ' + l.text : '') + (ph.length > 1 ? ' <span>(총 ' + ph.length + '번 변경)</span>' : '') + '</div>';
+  const ph = getPhases(code, name), par = parentOf(code, name), sp = getSplit(code, name);
+  if (!ph.length && !par && !sp) return '';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  let body;
+  if (ph.length) { const l = ph[ph.length - 1]; body = '🔀 ' + l.date.slice(5).replace('-','/') + ' 부터 · <b>' + esc(l.kind) + '</b>' + (l.text ? ' ' + esc(l.text) : '') + (ph.length > 1 ? ' <span>(총 ' + ph.length + '번 변경)</span>' : ''); }
+  else if (par) body = '✂️ <b>' + esc(par) + '</b>에서 쪼갠 단계';
+  else body = '✂️ ' + sp.children.length + '단계로 쪼갬';
+  return '<div class="phase-note" data-phl-code="' + esc(code) + '" data-phl-name="' + esc(name) + '" title="눌러서 수정">' + body + ' <span class="phl-edit">✏ 수정</span></div>';
 }
+document.addEventListener('click', e => {
+  const n = e.target.closest('.phase-note[data-phl-code]'); if (!n) return;
+  openPhaseList(n.dataset.phlCode, n.dataset.phlName, n);
+});
 
 // ── 그 자리 입력창 (브라우저 팝업 대신) ──
 function openPopover(anchor, html, onOk) {
@@ -5233,9 +5431,9 @@ function fillDetStoSel(code) {
   const prev = sel.value;
   const names = [];
   Object.values(DB.sessionArchive || {}).flat().filter(s => s.childId === S.child?.id).forEach(s => {
-    ((s.programs || []).find(p => p.code === code)?.stos || []).forEach(st => { if (st.name && !names.includes(st.name)) names.push(st.name); });
+    ((s.programs || []).find(p => p.code === code)?.stos || []).forEach(st => { const cn = st.name && canonName(code, st.name); if (cn && !names.includes(cn)) names.push(cn); });
   });
-  (S.board[code]?.stos || []).forEach(st => { if (!names.includes(st.name)) names.push(st.name); });
+  (S.board[code]?.stos || []).forEach(st => { const cn = canonName(code, st.name); if (!names.includes(cn)) names.push(cn); });
   const tops = names.filter(n => !parentOf(code, n));
   sel.innerHTML = tops.map(n => {
     const fam = familyOf(code, n), ph = fam.reduce((k, x) => k + getPhases(code, x).length, 0);
@@ -5255,10 +5453,11 @@ function renderDetPhase(code, ctx, sess) {
   sess.forEach(s => {
     const pr = (s.programs || []).find(p => p.code === code); if (!pr) return;
     (pr.stos || []).forEach(st => {
-      if (!fam.includes(st.name)) return;
+      const who = fam.find(n => aliasesOf(code, n).includes(st.name));
+      if (!who) return;
       const t = [...(st.trials || []), ...(st.blocks || []).flat()].filter(Boolean);
       if (!t.length) return;
-      (pts[st.name] = pts[st.name] || {})[s.date] = {
+      (pts[who] = pts[who] || {})[s.date] = {
         plus: Math.round(t.filter(x => x === '+').length / t.length * 100),
         pp: Math.round(t.filter(x => x === '+' || x === 'P').length / t.length * 100), n: t.length };
       dates.add(s.date);
